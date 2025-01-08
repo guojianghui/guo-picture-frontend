@@ -1,0 +1,170 @@
+<template>
+  <div id="globalHeader">
+    <a-row :wrap="false">
+      <a-col flex="200px">
+        <router-link to="/">
+          <div class="title-bar">
+            <img class="logo" src="../assets/guoTuTuMainIcon.png" alt="logo" />
+            <div class="title">果图图云图库</div>
+          </div>
+        </router-link>
+      </a-col>
+      <a-col flex="auto">
+        <a-menu
+          v-model:selectedKeys="current"
+          mode="horizontal"
+          :items="items"
+          @click="doMenuClick"
+          class="mainMenu"
+        />
+      </a-col>
+      <!-- 用户信息展示栏 -->
+      <a-col>
+        <a-tag color="#ffbf00" v-if="loginUserStore.loginUser.userRole === 'admin'">管理员</a-tag>
+      </a-col>
+      <a-col flex="120px">
+        <div class="user-login-status">
+          <div v-if="loginUserStore.loginUser.id">
+            <a-dropdown>
+              <a-space>
+                <a-avatar :src="loginUserStore.loginUser.userAvatar" />
+                {{ loginUserStore.loginUser.userName ?? '无名' }}
+              </a-space>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item>
+                    <a-button type="primary">个人中心</a-button>
+                  </a-menu-item>
+                  <a-menu-item @click="toEditMyselfPage">
+                    <a-button type="primary">编辑资料</a-button>
+                  </a-menu-item>
+                  <a-menu-item @click="doLogout">
+                    <a-button type="primary" danger class="user-logout">退出登录</a-button>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+          </div>
+          <div v-else>
+            <a-button type="primary" href="/user/login">去登录</a-button>
+          </div>
+        </div>
+      </a-col>
+    </a-row>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { computed, h, ref } from 'vue'
+import { HomeOutlined, LogoutOutlined } from '@ant-design/icons-vue'
+// @ts-ignore
+import { MenuProps, message } from 'ant-design-vue'
+import { useRouter } from 'vue-router'
+import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import { userLogoutUsingPost } from '@/api/userController.ts'
+
+const loginUserStore = useLoginUserStore()
+const router = useRouter()
+
+// 未经过权限过滤的原始菜单
+const originItems = [
+  {
+    key: '/',
+    icon: () => h(HomeOutlined),
+    label: '主页',
+    title: '主页',
+  },
+  {
+    key: '/admin/userManage',
+    label: '用户管理',
+    title: '用户管理',
+  },
+  {
+    key: 'others',
+    label: h('a', { href: 'https://gitee.com/jam-altman', target: '_blank' }, '果酱奥特曼'),
+    title: '其他',
+  },
+]
+
+// 过滤菜单项
+const filterMenus = (menus = [] as MenuProps['items']) => {
+  // 管理员才能看到 /admin 开头的菜单
+  return menus?.filter((menu) => {
+    // @ts-ignore
+    if (menu?.key?.startsWith('/admin')) {
+      const loginUser = loginUserStore.loginUser
+      if (!loginUser || loginUser.userRole !== 'admin') {
+        return false
+      }
+    }
+    return true
+  })
+}
+
+// 经过权限过滤的菜单
+// @ts-ignore
+const items = computed<MenuProps['items']>(() => filterMenus(originItems))
+
+/**
+ * 菜单路由跳转
+ */
+// @ts-ignore
+const doMenuClick = ({ key }) => {
+  router.push({
+    path: key,
+  })
+}
+
+const current = ref<string[]>([])
+router.afterEach((to, from, next) => {
+  current.value = [to.path]
+})
+
+/**
+ * 退出登录
+ */
+const doLogout = async () => {
+  const res = await userLogoutUsingPost()
+  if (res.data.code === 0) {
+    // 退出登录成功，清空用户登录信息状态
+    loginUserStore.loginUser = {
+      userName: '未登录',
+    }
+    message.success('退出登录成功')
+    // 跳转登录页
+    await router.push('/')
+  } else {
+    message.error('退出登录失败，' + res.data.message)
+  }
+}
+
+/**
+ * 跳转编辑个人资料页面
+ */
+const toEditMyselfPage = async () => {}
+</script>
+
+<style scoped>
+#globalHeader {
+  caret-color: transparent;
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  color: black;
+  font-size: 16px;
+  margin-left: 10px;
+}
+
+.logo {
+  height: 48px;
+}
+
+.user-logout {
+  opacity: 90%;
+}
+</style>
