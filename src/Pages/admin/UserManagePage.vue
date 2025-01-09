@@ -193,6 +193,10 @@ const doDelete = async (id: String) => {
 const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
 }
+
+const doEdit = () => {
+  // todo
+}
 </script>
 
 <style scoped>
