@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import GlobalHeader from '@/components/GlobalHeader.vue'
+
 </script>
 
 <style scoped>
@@ -27,11 +28,13 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
   color: unset;
   margin-bottom: 16px;
 }
+
 #basicLayout .content {
   padding: 20px;
   background: linear-gradient(to right, #efefef, #fff);
   margin-bottom: 34px;
 }
+
 #basicLayout .footer {
   background: #efefef;
   padding: 16px;

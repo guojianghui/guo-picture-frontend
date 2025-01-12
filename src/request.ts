@@ -33,7 +33,7 @@ myAxios.interceptors.response.use(
       }
     }
     if (data.code === 50000) {
-      message.error('服务器异常，请稍候重试')
+      message.error('请求越界或服务器异常，请稍候重试')
     }
     return response
   },

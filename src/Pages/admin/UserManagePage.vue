@@ -1,29 +1,40 @@
 <template>
   <div id="userManagePage">
-    <!-- 搜索表单 -->
-    <a-form layout="inline" :model="searchParams" @finish="doSearch">
+    <!-- 用户搜索表单 -->
+    <a-form layout="inline" :model="searchParams">
       <a-form-item label="用户Id" class="userId">
-        <a-input v-model:value="searchParams.id" placeholder="输入要搜索的用户Id" allow-clear />
+        <a-input
+          v-model:value="searchParams.id"
+          placeholder="精确搜索"
+          allow-clear
+          @change="doSearch"
+        />
       </a-form-item>
       <a-form-item label="账号">
         <a-input
           v-model:value="searchParams.userAccount"
-          placeholder="输入要搜索的账号"
+          placeholder="模糊搜索"
           allow-clear
+          @change="doSearch"
         />
       </a-form-item>
-      <a-form-item label="昵称">
-        <a-input v-model:value="searchParams.userName" placeholder="输入要搜索的昵称" allow-clear />
-      </a-form-item>
-      <a-form-item label="个性签名">
+      <a-form-item label="关键词">
         <a-input
-          v-model:value="searchParams.userProfile"
-          placeholder="输入要搜索的个签"
+          v-model:value="searchParams.searchText"
+          placeholder="用户昵称或个性签名"
           allow-clear
+          @change="doSearch"
         />
       </a-form-item>
-      <a-form-item>
-        <a-button type="primary" :icon="h(SearchOutlined)" html-type="submit">搜索</a-button>
+      <a-form-item label="身份">
+        <a-auto-complete
+          v-model:value="searchParams.userRole"
+          placeholder="user/admin/vip/svip"
+          :options="userRoleOptions"
+          style="min-width: 180px"
+          allow-clear
+          @change="doSearch"
+        />
       </a-form-item>
     </a-form>
     <div style="margin-bottom: 16px" />
@@ -33,6 +44,8 @@
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
+      :scroll="{ x: 1500, y: 500 }"
+      :loading="loading"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.dataIndex === 'userAvatar'">
@@ -40,18 +53,30 @@
         </template>
         <template v-else-if="column.dataIndex === 'userRole'">
           <div v-if="record.userRole === 'admin'">
-            <a-tag color="green">管理员</a-tag>
+            <a-tag color="#ffbf00">管理员</a-tag>
           </div>
-          <div v-else>
+          <div v-if="record.userRole === 'user'">
             <a-tag color="blue">普通用户</a-tag>
+          </div>
+          <div v-if="record.userRole === 'vip'">
+            <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
+          </div>
+          <div v-if="record.userRole === 'svip'">
+            <a-tag color="#9348A8">超级会员</a-tag>
           </div>
         </template>
         <template v-if="column.dataIndex === 'createTime'">
           {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-button type="primary" @click="doEdit(record.id)" class="editButton">编辑</a-button>
-          <!-- 气泡确认框 -->
+          <a-button
+            :icon="h(EditOutlined)"
+            type="primary"
+            @click="doEdit(record.id)"
+            class="editButton"
+            >编辑
+          </a-button>
+          <!-- 删除用户 气泡确认框 -->
           <a-popconfirm
             title="确定删除该用户吗？"
             ok-text="确认"
@@ -60,7 +85,7 @@
             @cancel="cancelDelete"
           >
             <a href="#">
-              <a-button type="primary" danger>删除</a-button>
+              <a-button :icon="h(DeleteOutlined)" type="primary" danger>删除</a-button>
             </a>
           </a-popconfirm>
         </template>
@@ -69,11 +94,15 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { deleteUserUsingPost, listMaskedUserVoByPageUsingPost } from '@/api/userController.ts'
+import { computed, onMounted, reactive, ref, h } from 'vue'
+import {
+  deleteUserUsingPost,
+  listMaskedUserVoByPageUsingPost,
+  listUserRoleUsingGet,
+} from '@/api/userController.ts'
 import { message } from 'ant-design-vue'
-import { h } from 'vue'
-import { SearchOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+
 import dayjs from 'dayjs'
 
 // 用户管理表格第一行信息
@@ -81,30 +110,38 @@ const columns = [
   {
     title: '用户Id',
     dataIndex: 'id',
+    width: 200,
   },
   {
     title: '账号',
     dataIndex: 'userAccount',
+    width: 200,
   },
   {
     title: '昵称',
     dataIndex: 'userName',
+    width: 200,
   },
   {
     title: '头像',
     dataIndex: 'userAvatar',
+    width: 150,
   },
   {
     title: '个性签名',
     dataIndex: 'userProfile',
+    ellipsis: true,
+    width: 220,
   },
   {
-    title: '权限',
+    title: '身份',
     dataIndex: 'userRole',
+    width: 180,
   },
   {
     title: '创建时间',
     dataIndex: 'createTime',
+    width: 210,
   },
   {
     title: '操作',
@@ -121,13 +158,14 @@ const total = ref(0)
 // 定义搜索条件
 const searchParams = reactive<API.UserQueryRequest>({
   current: 1,
-  pageSize: 18,
-  sortFiled: '',
+  pageSize: 15,
+  sortField: '',
   sortOrder: 'ascend',
 })
-
+const loading = ref(true)
 // 根据搜索条件，远程获取数据
 const fetchData = async () => {
+  loading.value = true
   const res = await listMaskedUserVoByPageUsingPost({
     // ... 是展开运算符，它主要用于将 searchParams 对象中的所有可枚举属性展开并合并到另一个对象中，
     // 从而保证 searchParams 不会受到 fetchData 函数内其他操作的污染
@@ -137,8 +175,9 @@ const fetchData = async () => {
     dataList.value = res.data.data.records ?? []
     total.value = res.data.data.total ?? 0
   } else {
-    message.error('获取用户数据失败' + res.data.message)
+    message.error('获取用户数据失败，' + res.data.message)
   }
+  loading.value = false
 }
 
 // 首次进入用户管理页面，请求一次默认搜索的用户数据
@@ -173,6 +212,31 @@ const doSearch = () => {
   fetchData()
 }
 
+// 根据身份搜索默认列表
+const userRoleOptions = ref<String[]>([])
+
+/**
+ * 进入用户管理页面 根据身份搜索默认搜索词列表
+ */
+const getUserRoleOptions = async () => {
+  const res = await listUserRoleUsingGet()
+  if (res.data.code === 0 && res.data.data) {
+    // @ts-ignore
+    userRoleOptions.value = (res.data.data.userRoleList ?? []).map((data: String) => {
+      return {
+        value: data,
+        label: data,
+      }
+    })
+  } else {
+    message.error('用户管理页面有误，' + res.data.message)
+  }
+}
+
+onMounted(() => {
+  getUserRoleOptions()
+})
+
 // 删除用户
 const doDelete = async (id: String) => {
   // 前端校验一下id是否有效
@@ -201,7 +265,7 @@ const doEdit = () => {
 
 <style scoped>
 .userId {
-  margin-left: 170px;
+  margin-left: 270px;
 }
 
 .editButton {

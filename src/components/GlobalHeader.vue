@@ -20,7 +20,18 @@
       </a-col>
       <!-- 用户信息展示栏 -->
       <a-col>
-        <a-tag color="#ffbf00" v-if="loginUserStore.loginUser.userRole === 'admin'">管理员</a-tag>
+        <div v-if="loginUserStore.loginUser.userRole === 'admin'">
+          <a-tag color="#ffbf00">管理员</a-tag>
+        </div>
+        <div v-if="loginUserStore.loginUser.userRole === 'user'">
+          <a-tag color="blue">普通用户</a-tag>
+        </div>
+        <div v-if="loginUserStore.loginUser.userRole === 'vip'">
+          <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
+        </div>
+        <div v-if="loginUserStore.loginUser.userRole === 'svip'">
+          <a-tag color="#9348A8">超级会员</a-tag>
+        </div>
       </a-col>
       <a-col flex="120px">
         <div class="user-login-status">
@@ -56,7 +67,7 @@
 
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
-import { HomeOutlined, LogoutOutlined } from '@ant-design/icons-vue'
+import { HomeOutlined } from '@ant-design/icons-vue'
 // @ts-ignore
 import { MenuProps, message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
@@ -75,14 +86,24 @@ const originItems = [
     title: '主页',
   },
   {
+    key: '/add_picture',
+    label: '创建图片',
+    title: '创建图片',
+  },
+  {
     key: '/admin/userManage',
     label: '用户管理',
     title: '用户管理',
   },
   {
+    key: '/admin/pictureManage',
+    label: '图片管理',
+    title: '图片管理',
+  },
+  {
     key: 'others',
     label: h('a', { href: 'https://gitee.com/jam-altman', target: '_blank' }, '果酱奥特曼'),
-    title: '其他',
+    title: '了解云图库作者',
   },
 ]
 
@@ -110,9 +131,15 @@ const items = computed<MenuProps['items']>(() => filterMenus(originItems))
  */
 // @ts-ignore
 const doMenuClick = ({ key }) => {
-  router.push({
-    path: key,
-  })
+  if(key !== 'others') {
+    router.push({
+      path: key,
+    })
+  } else {
+    router.push({
+      path: '/',
+    })
+  }
 }
 
 const current = ref<string[]>([])
@@ -141,7 +168,9 @@ const doLogout = async () => {
 /**
  * 跳转编辑个人资料页面
  */
-const toEditMyselfPage = async () => {}
+const toEditMyselfPage = async () => {
+  // todo
+}
 </script>
 
 <style scoped>
