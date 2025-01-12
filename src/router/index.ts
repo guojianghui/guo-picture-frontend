@@ -3,6 +3,10 @@ import HomePage from '@/Pages/HomePage.vue'
 import UserLoginPage from '@/Pages/user/UserLoginPage.vue'
 import UserRegisterPage from '@/Pages/user/UserRegisterPage.vue'
 import UserManagePage from '@/Pages/admin/UserManagePage.vue'
+import AddPicturePage from '@/Pages/AddPicturePage.vue'
+import PictureManagePage from '@/Pages/admin/PictureManagePage.vue'
+import EditPicturePage from '@/Pages/EditPicturePage.vue'
+import PictureDetailPage from '@/Pages/PictureDetailPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -11,6 +15,22 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomePage,
+    },
+    {
+      path: '/add_picture',
+      name: '创建图片',
+      component: AddPicturePage,
+    },
+    {
+      path: '/edit_picture',
+      name: '修改图片',
+      component: EditPicturePage,
+    },
+    {
+      path: '/picture/:id',
+      name: '图片详情页',
+      component: PictureDetailPage,
+      props: true,
     },
     {
       path: '/user/login',
@@ -28,11 +48,13 @@ const router = createRouter({
       component: UserManagePage,
     },
     {
+      path: '/admin/pictureManage',
+      name: '图片管理',
+      component: PictureManagePage,
+    },
+    {
       path: '/about',
       name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
   ],

@@ -120,6 +120,14 @@ export async function userRegisterUsingPost(
   })
 }
 
+/** listUserRole GET /api/user/role */
+export async function listUserRoleUsingGet(options?: { [key: string]: any }) {
+  return request<API.BaseResponseUserRoleVO_>('/api/user/role', {
+    method: 'GET',
+    ...(options || {}),
+  })
+}
+
 /** updateUser POST /api/user/update */
 export async function updateUserUsingPost(
   body: API.UserUpdateRequest,
