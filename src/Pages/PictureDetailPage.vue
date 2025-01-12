@@ -96,12 +96,12 @@ interface Props {
   id: string | number
 }
 
+const loginUserStore = useLoginUserStore()
+const router = useRouter()
+
 const props = defineProps<Props>()
 
 const picture = ref<API.PictureVO>({})
-
-const loginUserStore = useLoginUserStore()
-const router = useRouter()
 
 /**
  * 校验当前用户是否有权编辑或删除当前图片
