@@ -258,7 +258,7 @@ const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
 }
 
-const doEdit = () => {
+const doEdit = (id: number) => {
   // todo
 }
 </script>

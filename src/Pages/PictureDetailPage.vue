@@ -2,7 +2,7 @@
   <div id="pictureDetailPage">
     <a-row :gutter="[16, 16]">
       <!-- 图片预览 -->
-      <a-col :sm="24" :md="16"  >
+      <a-col :sm="24" :md="16">
         <a-card title="点击图片预览">
           <a-image :src="picture.url" style="max-height: 550px; object-fit: contain" />
         </a-card>
@@ -55,13 +55,25 @@
                 <DownloadOutlined />
               </template>
             </a-button>
-            <a-button
-              v-if="canEdit"
-              :icon="h(EditOutlined)"
-              type="primary"
-              @click="doEdit"
-            >
+            <a-button v-if="canEdit" :icon="h(EditOutlined)" type="primary" @click="doEdit">
               编辑
+            </a-button>
+            <a-button
+              v-if="canReview && pictureForReview.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT"
+              :icon="h(CloseOutlined)"
+              link
+              danger
+              @click="handleReview(picture, PIC_REVIEW_STATUS_ENUM.REJECT)"
+            >
+              打回
+            </a-button>
+            <a-button
+              v-if="canReview && pictureForReview.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS"
+              :icon="h(CheckOutlined)"
+              link
+              @click="handleReview(picture, PIC_REVIEW_STATUS_ENUM.PASS)"
+            >
+              过审
             </a-button>
             <a-popconfirm
               title="确定删除该图片吗？"
@@ -85,30 +97,43 @@
 
 <script lang="ts" setup>
 import { onMounted, ref, h, computed } from 'vue'
-import { getPictureVoByIdUsingGet, deletePictureUsingPost } from '@/api/pictureController.ts'
+import {
+  getPictureVoByIdUsingGet,
+  deletePictureUsingPost,
+  doPictureReviewUsingPost,
+  getPictureByIdUsingGet,
+} from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { downloadImage, formatSize } from '@/utils/index.ts'
-import { EditOutlined, DeleteOutlined, DownloadOutlined } from '@ant-design/icons-vue'
+import {
+  EditOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  CheckOutlined,
+  CloseOutlined,
+} from '@ant-design/icons-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { useRouter } from 'vue-router'
+import { PIC_REVIEW_STATUS_ENUM } from '@/constants/picture.ts'
 
 interface Props {
   id: string | number
 }
 
 const loginUserStore = useLoginUserStore()
+const loginUser = loginUserStore.loginUser
 const router = useRouter()
 
 const props = defineProps<Props>()
 
 const picture = ref<API.PictureVO>({})
 
+const pictureForReview = ref<API.Picture>({})
+
 /**
  * 校验当前用户是否有权编辑或删除当前图片
  */
 const canEdit = computed(() => {
-  // @ts-ignore
-  const loginUser = loginUserStore.loginUser
   // 未登录不能编辑
   if (!loginUser.id) {
     return
@@ -117,6 +142,32 @@ const canEdit = computed(() => {
   const pictureUser = picture.value.user || {}
   return loginUser.id === pictureUser.id || loginUser.userRole === 'admin'
 })
+
+/**
+ * 校验当前用户是否有权审核当前图片
+ */
+const canReview = computed(() => {
+  // @ts-ignore
+  const loginUser = loginUserStore.loginUser
+  // 未登录不能审核
+  if (!loginUser.id) {
+    return
+  }
+  // 仅管理员可以审核图片
+  return loginUser.userRole === 'admin'
+})
+
+/**
+ * 获取图片（非图片视图）
+ * @param id
+ */
+// @ts-ignore
+const getPictureById = async (id) => {
+  const res = await getPictureByIdUsingGet({ id })
+  if (res.data.code === 0 && res.data.data) {
+    pictureForReview.value = res.data.data
+  }
+}
 
 /**
  * 点击图片卡片跳转后，根据id获取图片详情数据
@@ -129,6 +180,7 @@ const fetchPictureDetail = async () => {
     })
     if (res.data.code === 0 && res.data.data) {
       picture.value = res.data.data
+      getPictureById(picture.value.id)
     } else {
       message.error('获取图片详情失败，' + res.data.message)
     }
@@ -166,6 +218,29 @@ const doDelete = async () => {
     router.back()
   } else {
     message.error('删除失败，' + res.data.message)
+  }
+}
+
+/**
+ * 审核图片
+ * @param pictureVO
+ * @param reviewStatus
+ */
+const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
+  const reviewMessage =
+    reviewStatus === PIC_REVIEW_STATUS_ENUM.PASS ? '管理员操作通过' : '管理员操作拒绝'
+  // @ts-ignore
+  const res = await doPictureReviewUsingPost({
+    id: pictureVO.id,
+    reviewStatus,
+    reviewMessage,
+  })
+  if (res.data.code === 0) {
+    message.success('审核操作成功')
+    // 审核操作后重新获取数据 变化操作按钮
+    getPictureById(pictureVO.id)
+  } else {
+    message.error('审核操作失败，' + res.data.message)
   }
 }
 

@@ -40,6 +40,16 @@
           @change="doSearch"
         />
       </a-form-item>
+      <a-form-item label="审核状态">
+        <a-select
+          v-model:value="searchParams.reviewStatus"
+          placeholder="选择审核状态"
+          :options="PIC_REVIEW_STATUS_OPTIONS"
+          allow-clear
+          style="min-width: 125px"
+          @change="doSearch"
+        />
+      </a-form-item>
     </a-form>
     <div style="margin-bottom: 16px" />
     <!-- 图片数据表单 -->
@@ -69,6 +79,14 @@
           <div>宽高比：{{ record.picScale }}</div>
           <div>大小：{{ formatSize(record.picSize) }}</div>
         </template>
+        <template v-if="column.dataIndex === 'reviewMessage'">
+          <div>状态：{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</div>
+          <div v-if="record.reviewMessage">说明：{{ record.reviewMessage }}</div>
+          <div v-if="record.reviewerId">审核员Id：{{ record.reviewerId }}</div>
+          <div v-if="record.reviewTime">
+            审核时间：{{ dayjs(record.reviewTime).format('YYYY-MM-DD HH:mm:ss') }}
+          </div>
+        </template>
         <template v-if="column.dataIndex === 'createTime'">
           {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
@@ -76,8 +94,31 @@
           {{ dayjs(record.editTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-space>
-            <a-button :icon="h(EditOutlined)" type="primary" :href="`/edit_picture?id=${record.id}`"> 编辑 </a-button>
+          <a-space wrap>
+            <a-button
+              v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS"
+              :icon="h(CheckOutlined)"
+              type="primary"
+              @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.PASS)"
+            >
+              通过
+            </a-button>
+            <a-button
+              v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT"
+              :icon="h(CloseOutlined)"
+              type="primary"
+              danger
+              @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.REJECT)"
+            >
+              拒绝
+            </a-button>
+            <a-button
+              :icon="h(EditOutlined)"
+              type="primary"
+              :href="`/edit_picture?id=${record.id}`"
+            >
+              编辑
+            </a-button>
             <!-- 删除图片 气泡确认框 -->
             <a-popconfirm
               title="确定删除该图片吗？"
@@ -100,13 +141,19 @@
 import { computed, onMounted, reactive, ref, h } from 'vue'
 import {
   deletePictureUsingPost,
+  doPictureReviewUsingPost,
   listPictureByPageUsingPost,
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize } from '../../utils'
+import {
+  PIC_REVIEW_STATUS_ENUM,
+  PIC_REVIEW_STATUS_MAP,
+  PIC_REVIEW_STATUS_OPTIONS,
+} from '../../constants/picture.ts'
 
 // 图片管理表格第一行信息
 const columns = [
@@ -149,6 +196,11 @@ const columns = [
   {
     title: '创建人Id',
     dataIndex: 'userId',
+    width: 120,
+  },
+  {
+    title: '审核信息',
+    dataIndex: 'reviewMessage',
     width: 120,
   },
   {
@@ -228,7 +280,10 @@ const doSearch = () => {
   fetchData()
 }
 
-// 删除图片
+/**
+ * 删除图片
+ * @param id
+ */
 const doDelete = async (id: String) => {
   // 前端校验一下id是否有效
   if (!id) {
@@ -245,8 +300,35 @@ const doDelete = async (id: String) => {
   }
 }
 
+/**
+ * 取消删除图片
+ * @param e
+ */
 const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
+}
+
+/**
+ * 审核图片
+ * @param record
+ * @param reviewStatus
+ */
+const handleReview = async (record: API.Picture, reviewStatus: number) => {
+  const reviewMessage =
+    reviewStatus === PIC_REVIEW_STATUS_ENUM.PASS ? '管理员操作通过' : '管理员操作拒绝'
+  // @ts-ignore
+  const res = await doPictureReviewUsingPost({
+    id: record.id,
+    reviewStatus,
+    reviewMessage,
+  })
+  if (res.data.code === 0) {
+    message.success('审核操作成功')
+    // 审核操作后重新获取数据
+    fetchData()
+  } else {
+    message.error('审核操作失败，' + res.data.message)
+  }
 }
 
 // 默认展示图片分类、图片标签
@@ -285,6 +367,6 @@ onMounted(() => {
 
 <style scoped>
 .pictureId {
-  margin-left: 270px;
+  margin-left: 165px;
 }
 </style>

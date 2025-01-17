@@ -1,10 +1,19 @@
 <template>
   <div id="addPicturePage">
     <h2 style="margin-bottom: 16px; text-align: center">
-      {{ picture ? `点击图片可重新上传` : `创建图片` }}
+      {{ picture && uploadType === 'file' ? `点击图片可重新上传` : `创建图片` }}
     </h2>
-    <!-- 图片上传组件 -->
-    <PictureUpload :picture="picture" :on-success="onSuccess" style="" />
+    <!-- 选择图片上传方式 -->
+    <a-tabs v-model:activeKey="uploadType">
+      <a-tab-pane key="file" tab="文件上传">
+        <!-- 图片文件上传 -->
+        <PictureUpload :picture="picture" :on-success="onSuccess" />
+      </a-tab-pane>
+      <a-tab-pane key="url" tab="网址上传" force-render>
+        <!-- 图片地址上传 -->
+        <UrlPictureUpload :picture="picture" :on-success="onSuccess" />
+      </a-tab-pane>
+    </a-tabs>
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -36,7 +45,7 @@
         />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" block> 创建图片 </a-button>
+        <a-button type="primary" html-type="submit" block> 创建图片</a-button>
       </a-form-item>
     </a-form>
   </div>
@@ -44,6 +53,7 @@
 
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
+import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { editPictureUsingPost, listPictureTagCategoryUsingGet } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
@@ -52,6 +62,9 @@ import { useRouter } from 'vue-router'
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
 const pictureForm = reactive<API.PictureEditRequest>({})
+
+// 上传方式（默认文件上传）
+const uploadType = ref<'file' | 'url'>('file')
 
 /**
  * 图片上传成功，回显图片和图片名称

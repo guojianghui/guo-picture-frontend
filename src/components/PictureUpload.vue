@@ -10,7 +10,7 @@
       <div v-else>
         <loading-outlined v-if="loading"></loading-outlined>
         <plus-outlined v-else></plus-outlined>
-        <div class="ant-upload-text">点击或拖拽上传图片</div>
+        <div class="ant-upload-text">点击或拖拽上传图片文件</div>
       </div>
     </a-upload>
   </div>
@@ -19,8 +19,8 @@
 import { ref } from 'vue'
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
-import type { UploadChangeParam, UploadProps } from 'ant-design-vue'
-import { uploadPictureUsingPost } from '@/api/pictureController.ts'
+import type { UploadProps } from 'ant-design-vue'
+import { uploadPictureByFileUsingPost } from '@/api/pictureController.ts'
 
 const loading = ref<boolean>(false)
 
@@ -37,22 +37,26 @@ interface Props {
 const props = defineProps<Props>()
 
 /**
- * 上传图片
+ * 图片文件上传
  * @param file
  */
 const handleUpload = async ({ file }: any) => {
   loading.value = true
   try {
     const params = props.picture ? { id: props.picture.id } : {}
-    const res = await uploadPictureUsingPost(params, {}, file)
+    const res = await uploadPictureByFileUsingPost(params, {}, file)
+    // @ts-ignore
     if (res.data.code === 0 && res.data.data) {
       message.success('图片上传成功')
+      // @ts-ignore
       props.onSuccess?.(res.data.data)
     } else {
+      // @ts-ignore
       message.error('图片上传失败，' + res.data.message)
     }
   } catch (error) {
     console.error('图片上传失败', error)
+    // @ts-ignore
     message.error('图片上传失败，' + error.message)
   }
   loading.value = false
@@ -62,6 +66,7 @@ const handleUpload = async ({ file }: any) => {
  * 调用后端上传图片前的前端校验
  * @param file
  */
+// @ts-ignore
 const beforeUpload = (file: UploadProps['fileList'][number]) => {
   // 校验图片格式
   const isJpgOrPng =
@@ -72,7 +77,7 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
     file.type === 'image/bmp' ||
     file.type === 'image/svg'
   if (!isJpgOrPng) {
-    message.error('不支持上传该格式的图片，可选格式有 jpeg、png、jpg、webp、bmp、svg')
+    message.error('不支持上传该格式的图片，可选格式有 jpeg、png、jpg、webp、bmp')
   }
   // 校验图片大小
   const isLt2M = file.size / 1024 / 1024 < 4
@@ -94,6 +99,7 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
   max-width: 100%;
   max-height: 360px;
 }
+
 .avatar-uploader > .ant-upload {
   width: 128px;
   height: 128px;

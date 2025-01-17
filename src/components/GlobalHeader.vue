@@ -23,9 +23,6 @@
         <div v-if="loginUserStore.loginUser.userRole === 'admin'">
           <a-tag color="#ffbf00">管理员</a-tag>
         </div>
-        <div v-if="loginUserStore.loginUser.userRole === 'user'">
-          <a-tag color="blue">普通用户</a-tag>
-        </div>
         <div v-if="loginUserStore.loginUser.userRole === 'vip'">
           <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
         </div>
