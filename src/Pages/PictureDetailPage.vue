@@ -4,7 +4,7 @@
       <!-- 图片预览 -->
       <a-col :sm="24" :md="16">
         <a-card title="点击图片预览">
-          <a-image :src="picture.url" style="max-height: 550px; object-fit: contain" />
+          <a-image :src="picture.url" style="max-height: 560px; object-fit: contain" />
         </a-card>
       </a-col>
       <!-- 图片信息区域 -->
@@ -111,6 +111,7 @@ import {
   DownloadOutlined,
   CheckOutlined,
   CloseOutlined,
+  ArrowLeftOutlined,
 } from '@ant-design/icons-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { useRouter } from 'vue-router'
@@ -246,6 +247,11 @@ const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
 
 const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
+}
+
+const turnBack = () => {
+  // 返回上一页
+  router.back()
 }
 </script>
 

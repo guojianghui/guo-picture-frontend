@@ -104,7 +104,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   listPictureTagCategoryUsingGet,
-  listPictureVoByPageUsingPost,
+  listPictureVoByPageUsingPost, listPictureVoByPageWithCacheUsingPost
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -151,7 +151,7 @@ const fetchData = async () => {
       params.tags.push(tagList.value[index])
     }
   })
-  const res = await listPictureVoByPageUsingPost(params)
+  const res = await listPictureVoByPageWithCacheUsingPost(params)
   if (res.data.code === 0 && res.data.data) {
     dataList.value = res.data.data.records ?? []
     loading.value = false
@@ -236,13 +236,10 @@ onMounted(() => {
   getTagCategoryOptions()
 })
 
-const router = useRouter()
-
-// 点击图片卡片跳转图片详情页
+// 点击图片卡片跳转图片详情页并在新标签页打开
 const doClickPictureCard = (picture: API.PictureVO) => {
-  router.push({
-    path: `/picture/${picture.id}`,
-  })
+  const url = `/picture/${picture.id}`;
+  window.open(url, '_blank');
 }
 </script>
 

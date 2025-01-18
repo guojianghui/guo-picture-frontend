@@ -7,7 +7,7 @@
         <a-button type="primary" href="/add_picture/batch">+ 批量创建</a-button>
       </a-space>
     </a-flex>
-    <div style="margin-bottom: 10px"/>
+    <div style="margin-bottom: 12px"/>
     <!-- 图片搜索表单 -->
     <a-form layout="inline" :model="searchParams">
       <a-form-item label="图片Id" class="pictureId">

@@ -26,7 +26,6 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
   padding-inline: 20px;
   background: white;
   color: unset;
-  margin-bottom: 16px;
 }
 
 #basicLayout .content {
