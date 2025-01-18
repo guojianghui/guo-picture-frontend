@@ -7,6 +7,7 @@ import AddPicturePage from '@/Pages/AddPicturePage.vue'
 import PictureManagePage from '@/Pages/admin/PictureManagePage.vue'
 import EditPicturePage from '@/Pages/EditPicturePage.vue'
 import PictureDetailPage from '@/Pages/PictureDetailPage.vue'
+import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,11 @@ const router = createRouter({
       path: '/add_picture',
       name: '创建图片',
       component: AddPicturePage,
+    },
+    {
+      path: '/add_picture/batch',
+      name: '批量创建图片',
+      component: AddPictureBatchPage,
     },
     {
       path: '/edit_picture',

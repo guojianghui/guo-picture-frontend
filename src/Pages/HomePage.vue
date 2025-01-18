@@ -107,7 +107,9 @@ import {
   listPictureVoByPageUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute();
 
 // 定义数据类型
 const dataList = ref<API.PictureVO[]>([])
@@ -115,6 +117,12 @@ const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
 // 定义搜索条件
 const searchParams = reactive<API.PictureQueryRequest>({
+  // @ts-ignore
+  searchText: route.query.searchText,
+  // @ts-ignore
+  category: route.query.category,
+  // @ts-ignore
+  tags: route.query.tags,
   current: 1,
   pageSize: 18,
   sortField: '',

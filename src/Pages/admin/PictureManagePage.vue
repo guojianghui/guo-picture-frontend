@@ -1,5 +1,13 @@
 <template>
   <div id="pictureManagePage">
+    <a-flex justify="space-between">
+      <h2 style="margin-left: 100px">图片管理</h2>
+      <a-space style="margin-right: 100px">
+        <a-button type="primary" href="/add_picture">+ 创建图片</a-button>
+        <a-button type="primary" href="/add_picture/batch">+ 批量创建</a-button>
+      </a-space>
+    </a-flex>
+    <div style="margin-bottom: 10px"/>
     <!-- 图片搜索表单 -->
     <a-form layout="inline" :model="searchParams">
       <a-form-item label="图片Id" class="pictureId">
@@ -58,7 +66,7 @@
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
-      :scroll="{ x: 1500, y: 490 }"
+      :scroll="{ x: 1500, y: 469 }"
       :loading="loading"
     >
       <template #bodyCell="{ column, record }">

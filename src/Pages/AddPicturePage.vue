@@ -13,6 +13,10 @@
         <!-- 图片地址上传 -->
         <UrlPictureUpload :picture="picture" :on-success="onSuccess" />
       </a-tab-pane>
+      <a-tab-pane v-if="loginUser.userRole === 'admin'" key="batch" tab="批量抓取" force-render>
+        <!-- 批量抓取图片 -->
+        <AddPictureBatchPage />
+      </a-tab-pane>
     </a-tabs>
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
@@ -57,7 +61,9 @@ import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { editPictureUsingPost, listPictureTagCategoryUsingGet } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -66,6 +72,10 @@ const pictureForm = reactive<API.PictureEditRequest>({})
 // 上传方式（默认文件上传）
 const uploadType = ref<'file' | 'url'>('file')
 
+const loginUserStore = useLoginUserStore()
+const loginUser = loginUserStore.loginUser
+
+const route = useRoute()
 /**
  * 图片上传成功，回显图片和图片名称
  * @param newPicture
