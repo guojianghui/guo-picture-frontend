@@ -3,11 +3,13 @@
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">图片管理</h2>
       <a-space style="margin-right: 100px">
-        <a-button type="primary" href="/add_picture">+ 创建图片</a-button>
-        <a-button type="primary" href="/add_picture/batch">+ 批量创建</a-button>
+        <a-button type="primary" href="/add_picture" :icon="h(FileAddOutlined)">创建图片</a-button>
+        <a-button type="primary" href="/add_picture/batch" :icon="h(FolderAddOutlined)"
+          >批量创建</a-button
+        >
       </a-space>
     </a-flex>
-    <div style="margin-bottom: 12px"/>
+    <div style="margin-bottom: 12px" />
     <!-- 图片搜索表单 -->
     <a-form layout="inline" :model="searchParams">
       <a-form-item label="图片Id" class="pictureId">
@@ -154,7 +156,14 @@ import {
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons-vue'
+import {
+  EditOutlined,
+  DeleteOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  FileAddOutlined,
+  FolderAddOutlined,
+} from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize } from '../../utils'
 import {

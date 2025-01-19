@@ -37,7 +37,6 @@
 <script lang="ts" setup>
 import { reactive } from 'vue'
 import { userRegisterUsingPost } from '@/api/userController.ts'
-import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 

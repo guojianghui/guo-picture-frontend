@@ -28,12 +28,11 @@ myAxios.interceptors.response.use(
         !response.request?.responseURL.includes('user/get/login') &&
         !window.location.pathname.includes('user/login')
       ) {
-        message.warning('请先登录')
         window.location.href = `/user/login?redirect=${window.location.href}`
       }
     }
     if (data.code === 50000) {
-      message.error('请求越界或服务器异常，请稍候重试')
+      // message.error('请求越界或服务器异常，请稍候重试')
     }
     return response
   },

@@ -73,7 +73,7 @@
             <template #cover>
               <img
                 :alt="picture.name"
-                :src="picture.url"
+                :src="picture.thumbnailUrl ?? picture.url"
                 style="height: 180px; object-fit: cover"
               />
             </template>
@@ -104,12 +104,14 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   listPictureTagCategoryUsingGet,
-  listPictureVoByPageUsingPost, listPictureVoByPageWithCacheUsingPost
+  listPictureVoByPageUsingPost,
+  listPictureVoByPageWithCacheUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 
-const route = useRoute();
+const route = useRoute()
 
 // 定义数据类型
 const dataList = ref<API.PictureVO[]>([])
@@ -236,10 +238,21 @@ onMounted(() => {
   getTagCategoryOptions()
 })
 
+
+const router = useRouter()
+
 // 点击图片卡片跳转图片详情页并在新标签页打开
 const doClickPictureCard = (picture: API.PictureVO) => {
-  const url = `/picture/${picture.id}`;
-  window.open(url, '_blank');
+  const loginUserStore = useLoginUserStore()
+  loginUserStore.fetchLoginUser()
+  const loginUser = loginUserStore.loginUser
+    const url = `/picture/${picture.id}`
+  if(loginUser.userName === '未登录') {
+    // message.error('登录后查看图片信息')
+    router.push(url)
+  } else {
+    window.open(url, '_blank')
+  }
 }
 </script>
 

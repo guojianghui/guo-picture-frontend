@@ -20,19 +20,19 @@
       </a-col>
       <!-- 用户信息展示栏 -->
       <a-col>
-        <div v-if="loginUserStore.loginUser.userRole === 'admin'">
+        <div v-if="loginUserRole === 'admin'">
           <a-tag color="#ffbf00">管理员</a-tag>
         </div>
-        <div v-if="loginUserStore.loginUser.userRole === 'vip'">
+        <div v-if="loginUserRole === 'vip'">
           <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
         </div>
-        <div v-if="loginUserStore.loginUser.userRole === 'svip'">
+        <div v-if="loginUserRole === 'svip'">
           <a-tag color="#9348A8">超级会员</a-tag>
         </div>
       </a-col>
       <a-col flex="120px">
         <div class="user-login-status">
-          <div v-if="loginUserStore.loginUser.id">
+          <div v-if="loginUser.id">
             <a-dropdown>
               <a-space>
                 <a-avatar :src="loginUserStore.loginUser.userAvatar" />
@@ -64,7 +64,16 @@
 
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
-import { HomeOutlined } from '@ant-design/icons-vue'
+import {
+  HomeOutlined,
+  TeamOutlined,
+  FileAddOutlined,
+  PictureOutlined,
+  SmileOutlined,
+  UserOutlined,
+  PhoneOutlined,
+  RobotOutlined,
+} from '@ant-design/icons-vue'
 // @ts-ignore
 import { MenuProps, message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
@@ -72,6 +81,10 @@ import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { userLogoutUsingPost } from '@/api/userController.ts'
 
 const loginUserStore = useLoginUserStore()
+// 使用 computed 属性获取登录用户的信息
+const loginUser = computed(() => loginUserStore.loginUser)
+// 使用 computed 属性获取登录用户的角色
+const loginUserRole = computed(() => loginUserStore.loginUser.userRole)
 const router = useRouter()
 
 // 未经过权限过滤的原始菜单
@@ -79,27 +92,31 @@ const originItems = [
   {
     key: '/',
     icon: () => h(HomeOutlined),
-    label: '主页',
-    title: '主页',
+    label: '图片库',
+    title: '图片库',
   },
   {
     key: '/add_picture',
+    icon: () => h(FileAddOutlined),
     label: '创建图片',
     title: '创建图片',
   },
   {
     key: '/admin/userManage',
+    icon: () => h(TeamOutlined),
     label: '用户管理',
     title: '用户管理',
   },
   {
     key: '/admin/pictureManage',
+    icon: () => h(PictureOutlined),
     label: '图片管理',
     title: '图片管理',
   },
   {
     key: 'others',
-    label: h('a', { href: 'https://gitee.com/jam-altman', target: '_blank' }, '果酱奥特曼'),
+    icon: () => h(RobotOutlined),
+    label: h('a', { href: 'https://gitee.com/jam-altman', target: '_blank' }, '了解作者'),
     title: '了解云图库作者',
   },
 ]
@@ -128,7 +145,7 @@ const items = computed<MenuProps['items']>(() => filterMenus(originItems))
  */
 // @ts-ignore
 const doMenuClick = ({ key }) => {
-  if(key !== 'others') {
+  if (key !== 'others') {
     router.push({
       path: key,
     })

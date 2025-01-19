@@ -1,6 +1,5 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import myAxios from '@/request.ts'
 import { getLoginMaskedUserUsingGet } from '@/api/userController.ts'
 
 /**

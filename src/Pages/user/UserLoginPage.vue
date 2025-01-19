@@ -30,7 +30,7 @@ import { reactive } from 'vue'
 import { userLoginUsingPost } from '@/api/userController.ts'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { message } from 'ant-design-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 /**
  * 用于接收用户登录表单输入的值
@@ -44,6 +44,7 @@ const formState = reactive<API.UserLoginRequest>({
 const loginUserState = useLoginUserStore()
 
 const router = useRouter()
+const route = useRoute()
 
 /**
  * 提交表单进行登录
@@ -55,11 +56,17 @@ const handleSubmit = async (values: any) => {
     // 登录成功，把登录态保存到全局状态中
     await loginUserState.fetchLoginUser()
     message.success('登录成功')
-    // 跳转主页 todo 登录成功 redirect 重定向到上一个页面
-    await router.push({
-      path: '/',
-      replace: true,
-    })
+    // 取出重定向信息，如果为空，默认重定向到首页
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirectUrl = urlParams.get("redirect") || "/";
+    if(redirectUrl.includes('/picture')) {
+      // 在新标签页打开重定向页面
+      window.open(redirectUrl, '_blank');
+      // 将当前页面重定向到主页并替换历史记录
+      window.location.replace('/');
+    } else {
+      window.location.replace(redirectUrl);
+    }
   } else {
     message.error('登录失败，' + res.data.message)
   }

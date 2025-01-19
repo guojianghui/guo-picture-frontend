@@ -23,7 +23,7 @@ router.beforeEach(async (to, from, next) => {
   // 可以自己定义权限校验规则，比如管理员才能访问 /admin 页面
   if (toUrl.startsWith('/admin')) {
     if (!loginUser || loginUser.userRole !== 'admin') {
-      message.error('没有权限')
+      message.error('无权限，请登录后重试')
       next(`/user/login?redirect=${to.fullPath}`)
       return
     }
