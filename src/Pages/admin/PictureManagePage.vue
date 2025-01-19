@@ -117,6 +117,7 @@
               v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT"
               :icon="h(CloseOutlined)"
               type="primary"
+              style="opacity: 95%"
               danger
               @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.REJECT)"
             >
@@ -136,9 +137,10 @@
               cancel-text="取消"
               @confirm="doDelete(record.id)"
               @cancel="cancelDelete"
+
             >
               <a href="#">
-                <a-button :icon="h(DeleteOutlined)" type="primary" danger>删除</a-button>
+                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%">删除</a-button>
               </a>
             </a-popconfirm>
           </a-space>

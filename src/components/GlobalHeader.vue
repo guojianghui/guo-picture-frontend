@@ -24,7 +24,7 @@
           <a-tag color="#ffbf00">管理员</a-tag>
         </div>
         <div v-if="loginUserRole === 'vip'">
-          <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
+          <a-tag color="#E4080A" style="opacity: 73%">会员</a-tag>
         </div>
         <div v-if="loginUserRole === 'svip'">
           <a-tag color="#9348A8">超级会员</a-tag>
@@ -69,9 +69,6 @@ import {
   TeamOutlined,
   FileAddOutlined,
   PictureOutlined,
-  SmileOutlined,
-  UserOutlined,
-  PhoneOutlined,
   RobotOutlined,
 } from '@ant-design/icons-vue'
 // @ts-ignore

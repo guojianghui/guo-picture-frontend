@@ -59,7 +59,7 @@
             <a-tag color="blue">普通用户</a-tag>
           </div>
           <div v-if="record.userRole === 'vip'">
-            <a-tag color="#E4080A" style="opacity: 75%">会员</a-tag>
+            <a-tag color="#E4080A" style="opacity: 71%">会员</a-tag>
           </div>
           <div v-if="record.userRole === 'svip'">
             <a-tag color="#9348A8">超级会员</a-tag>
@@ -85,7 +85,7 @@
             @cancel="cancelDelete"
           >
             <a href="#">
-              <a-button :icon="h(DeleteOutlined)" type="primary" danger>删除</a-button>
+              <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 93%">删除</a-button>
             </a>
           </a-popconfirm>
         </template>
