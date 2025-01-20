@@ -3,8 +3,13 @@
     <!-- 主页搜索框 -->
     <div class="search-bar">
       <a-form layout="inline" :model="searchParams">
+        <a-form-item class="refreshButton">
+          <a-button :icon="h(SyncOutlined)" type="primary" size="large" @click="refreshData">
+            刷新数据
+          </a-button>
+        </a-form-item>
         <a-form-item class="search-title">
-          <div style="font-size: 22px; opacity: 70%">搜索图片：</div>
+          <div style="font-size: 24px; opacity: 70%">搜索图片：</div>
         </a-form-item>
         <a-form-item class="search-text">
           <a-input
@@ -101,7 +106,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onBeforeUnmount, reactive, ref, h } from 'vue'
 import {
   listPictureTagCategoryUsingGet,
   listPictureVoByPageUsingPost,
@@ -110,6 +115,7 @@ import {
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import { SyncOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
 
@@ -153,7 +159,7 @@ const fetchData = async () => {
       params.tags.push(tagList.value[index])
     }
   })
-  const res = await listPictureVoByPageWithCacheUsingPost(params)
+  const res = await listPictureVoByPageUsingPost(params)
   if (res.data.code === 0 && res.data.data) {
     dataList.value = res.data.data.records ?? []
     loading.value = false
@@ -238,7 +244,6 @@ onMounted(() => {
   getTagCategoryOptions()
 })
 
-
 const router = useRouter()
 
 // 点击图片卡片跳转图片详情页并在新标签页打开
@@ -246,13 +251,18 @@ const doClickPictureCard = (picture: API.PictureVO) => {
   const loginUserStore = useLoginUserStore()
   loginUserStore.fetchLoginUser()
   const loginUser = loginUserStore.loginUser
-    const url = `/picture/${picture.id}`
-  if(loginUser.userName === '未登录') {
+  const url = `/picture/${picture.id}`
+  if (loginUser.userName === '未登录') {
     // message.error('登录后查看图片信息')
     router.push(url)
   } else {
     window.open(url, '_blank')
   }
+}
+
+const refreshData = async () => {
+  await fetchData()
+  message.success('刷新成功，图片库已是最新数据')
 }
 </script>
 
@@ -265,8 +275,12 @@ const doClickPictureCard = (picture: API.PictureVO) => {
   margin: 0 auto 16px;
 }
 
+.refreshButton {
+  margin-left: 150px;
+  margin-right: 60px;
+}
+
 .search-title {
-  margin-left: 330px;
   margin-right: 1px;
 }
 

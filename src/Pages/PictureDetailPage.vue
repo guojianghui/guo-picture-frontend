@@ -183,7 +183,7 @@ const fetchPictureDetail = async () => {
       picture.value = res.data.data
       getPictureById(picture.value.id)
     } else {
-      message.error('获取图片详情失败，' + res.data.message)
+      message.error('抱歉，' + res.data.message)
     }
   } catch (e: any) {
     message.error('获取图片详情失败，' + e.message)
@@ -214,9 +214,14 @@ const doDelete = async () => {
   // @ts-ignore
   const res = await deletePictureUsingPost({ id })
   if (res.data.code === 0) {
-    message.success('删除成功')
-    // 返回上一页
-    router.back()
+    message.success('删除成功，三秒后将返回上一页，点击“刷新数据”获取最新数据！')
+    // 因为点击图片卡后是跳到新页面打开图片详情
+    // 所有删除图片后，直接关闭当前页面
+    // 延迟 3000 毫秒（3 秒）后关闭页面
+    setTimeout(() => {
+      // 三秒后关闭当前页面
+      window.close()
+    }, 3500)
   } else {
     message.error('删除失败，' + res.data.message)
   }
@@ -247,11 +252,6 @@ const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
 
 const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
-}
-
-const turnBack = () => {
-  // 返回上一页
-  router.back()
 }
 </script>
 

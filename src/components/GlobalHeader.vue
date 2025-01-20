@@ -30,8 +30,8 @@
           <a-tag color="#9348A8">超级会员</a-tag>
         </div>
       </a-col>
-      <a-col flex="120px">
-        <div class="user-login-status">
+      <a-col class="user-login-status">
+        <div>
           <div v-if="loginUser.id">
             <a-dropdown>
               <a-space>
@@ -70,6 +70,8 @@ import {
   FileAddOutlined,
   PictureOutlined,
   RobotOutlined,
+  CloudOutlined,
+  CloudServerOutlined,
 } from '@ant-design/icons-vue'
 // @ts-ignore
 import { MenuProps, message } from 'ant-design-vue'
@@ -109,6 +111,12 @@ const originItems = [
     icon: () => h(PictureOutlined),
     label: '图片管理',
     title: '图片管理',
+  },
+  {
+    key: '/admin/spaceManage',
+    icon: () => h(CloudServerOutlined),
+    label: '空间管理',
+    title: '空间管理',
   },
   {
     key: 'others',
@@ -206,5 +214,9 @@ const toEditMyselfPage = async () => {
 
 .user-logout {
   opacity: 90%;
+}
+
+.user-login-status {
+  margin-right: 10px;
 }
 </style>

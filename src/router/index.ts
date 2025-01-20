@@ -8,6 +8,7 @@ import PictureManagePage from '@/Pages/admin/PictureManagePage.vue'
 import EditPicturePage from '@/Pages/EditPicturePage.vue'
 import PictureDetailPage from '@/Pages/PictureDetailPage.vue'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
+import SpaceManagePage from '@/Pages/admin/SpaceManagePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -57,6 +58,11 @@ const router = createRouter({
       path: '/admin/pictureManage',
       name: '图片管理',
       component: PictureManagePage,
+    },
+    {
+      path: '/admin/spaceManage',
+      name: '空间管理',
+      component: SpaceManagePage,
     },
     {
       path: '/about',

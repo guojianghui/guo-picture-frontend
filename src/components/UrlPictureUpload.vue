@@ -7,8 +7,14 @@
         placeholder="输入图片网页地址上传"
         allow-clear
       />
-      <a-button type="primary" style="width: 120px" :loading="loading" @click="handleUpload"
-        >提交
+      <a-button
+        :icon="h(UploadOutlined)"
+        type="primary"
+        style="width: 120px"
+        :loading="loading"
+        @click="handleUpload"
+      >
+        提交
       </a-button>
     </a-input-group>
     <div class="img-wrapper">
@@ -17,8 +23,9 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, h } from 'vue'
 import { message } from 'ant-design-vue'
+import { UploadOutlined, CloudUploadOutlined } from '@ant-design/icons-vue'
 import { uploadPictureByUrlUsingPost } from '@/api/pictureController.ts'
 
 const loading = ref<boolean>(false)

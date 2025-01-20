@@ -4,9 +4,9 @@
       <h2 style="margin-left: 100px">图片管理</h2>
       <a-space style="margin-right: 100px">
         <a-button type="primary" href="/add_picture" :icon="h(FileAddOutlined)">创建图片</a-button>
-        <a-button type="primary" href="/add_picture/batch" :icon="h(FolderAddOutlined)"
-          >批量创建</a-button
-        >
+        <a-button type="primary" href="/add_picture/batch" :icon="h(FolderAddOutlined)">
+          批量创建
+        </a-button>
       </a-space>
     </a-flex>
     <div style="margin-bottom: 12px" />
@@ -137,10 +137,11 @@
               cancel-text="取消"
               @confirm="doDelete(record.id)"
               @cancel="cancelDelete"
-
             >
               <a href="#">
-                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%">删除</a-button>
+                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%"
+                  >删除</a-button
+                >
               </a>
             </a-popconfirm>
           </a-space>

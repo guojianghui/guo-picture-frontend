@@ -49,7 +49,9 @@
         />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" block> 创建图片</a-button>
+        <a-button type="primary" html-type="submit" block :icon="h(CloudUploadOutlined)">
+          创建图片至公共图库
+        </a-button>
       </a-form-item>
     </a-form>
   </div>
@@ -58,12 +60,13 @@
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { h, onMounted, reactive, ref } from 'vue'
 import { editPictureUsingPost, listPictureTagCategoryUsingGet } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
+import { CloudUploadOutlined } from '@ant-design/icons-vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象

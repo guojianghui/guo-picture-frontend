@@ -80,7 +80,7 @@ const handleSubmit = async (values: any) => {
     ...values,
   })
   if (res.data.code === 0 && res.data.data) {
-    message.success('修改图片成功')
+    message.success('修改图片成功，图片库点击“刷新数据”才能获取最新图片数据喔！')
     // 修改成功后返回图片管理页面
     router.back()
   } else {
