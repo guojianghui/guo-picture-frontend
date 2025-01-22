@@ -3,12 +3,18 @@ import HomePage from '@/Pages/HomePage.vue'
 import UserLoginPage from '@/Pages/user/UserLoginPage.vue'
 import UserRegisterPage from '@/Pages/user/UserRegisterPage.vue'
 import UserManagePage from '@/Pages/admin/UserManagePage.vue'
-import AddPicturePage from '@/Pages/AddPicturePage.vue'
 import PictureManagePage from '@/Pages/admin/PictureManagePage.vue'
 import EditPicturePage from '@/Pages/EditPicturePage.vue'
 import PictureDetailPage from '@/Pages/PictureDetailPage.vue'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
 import SpaceManagePage from '@/Pages/admin/SpaceManagePage.vue'
+import AddSpacePage from '@/Pages/AddSpacePage.vue'
+import EditSpacePage from '@/Pages/EditSpacePage.vue'
+import UpdateSpacePage from '@/Pages/UpdateSpacePage.vue'
+import MySpacePage from '@/Pages/MySpacePage.vue'
+import SpaceDetailPage from '@/Pages/SpaceDetailPage.vue'
+import UploadPictureToMySpacePage from '@/Pages/UploadPictureToMySpacePage.vue'
+import AddPicturePage from '@/Pages/AddPicturePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -29,15 +35,36 @@ const router = createRouter({
       component: AddPictureBatchPage,
     },
     {
+      path: '/upload_picture_to_my_space',
+      name: '上传图片至个人云',
+      component: UploadPictureToMySpacePage,
+    },
+    {
       path: '/edit_picture',
-      name: '修改图片',
+      name: '编辑图片',
       component: EditPicturePage,
     },
     {
       path: '/picture/:id',
-      name: '图片详情页',
+      name: '图片详情',
       component: PictureDetailPage,
       props: true,
+    },
+    {
+      path: '/space/:id',
+      name: '空间详情',
+      component: SpaceDetailPage,
+      props: true,
+    },
+    {
+      path: '/add_space',
+      name: '创建空间',
+      component: AddSpacePage,
+    },
+    {
+      path: '/edit_space',
+      name: '编辑空间',
+      component: EditSpacePage,
     },
     {
       path: '/user/login',
@@ -48,6 +75,11 @@ const router = createRouter({
       path: '/user/register',
       name: '用户注册',
       component: UserRegisterPage,
+    },
+    {
+      path: '/my_space',
+      name: '我的云空间',
+      component: MySpacePage,
     },
     {
       path: '/admin/userManage',
@@ -63,6 +95,11 @@ const router = createRouter({
       path: '/admin/spaceManage',
       name: '空间管理',
       component: SpaceManagePage,
+    },
+    {
+      path: '/admin/update_space',
+      name: '更新空间',
+      component: UpdateSpacePage,
     },
     {
       path: '/about',

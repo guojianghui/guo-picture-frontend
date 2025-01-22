@@ -14,7 +14,7 @@
         :loading="loading"
         @click="handleUpload"
       >
-        提交
+        上传
       </a-button>
     </a-input-group>
     <div class="img-wrapper">
@@ -37,6 +37,7 @@ const loading = ref<boolean>(false)
 interface Props {
   picture?: API.PictureVO
   // 图片上传成功后 通过这个函数传递新的图片返回展示
+  spaceId?: number
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 
@@ -51,6 +52,7 @@ const handleUpload = async () => {
   loading.value = true
   try {
     const params: API.PictureUploadRequest = { fileUrl: fileUrl.value }
+    params.spaceId = props.spaceId
     // 如果是更新图片
     if (props.picture) {
       params.id = props.picture.id

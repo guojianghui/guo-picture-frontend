@@ -9,7 +9,7 @@
       :model="formData"
       @finish="handleSubmit(formData.searchText, formData.category, formData.tags)"
     >
-      <a-form-item label="关键词" name="searchText">
+      <a-form-item label="抓取关键词" name="searchText">
         <a-input v-model:value="formData.searchText" placeholder="请输入关键词" allow-clear />
       </a-form-item>
       <a-form-item label="抓取数量" name="count">
@@ -71,9 +71,9 @@ const route = useRoute()
 
 /**
  * 提交表单上传图片
- * @param searchText
+ * @param namePrefix
  */
-const handleSubmit = async (searchText: string, category: string, tags: string[]) => {
+const handleSubmit = async (namePrefix: string, category: string, tags: string[]) => {
   loading.value = true
   const res = await uploadPictureByBatchUsingPost({
     ...formData,
@@ -84,7 +84,7 @@ const handleSubmit = async (searchText: string, category: string, tags: string[]
     router.push({
       path: '/',
       query: {
-        searchText,
+        namePrefix,
         category,
         tags,
       },

@@ -3,7 +3,7 @@
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">空间管理</h2>
       <a-space style="margin-right: 100px">
-        <a-button type="primary" href="/add_picture" :icon="h(CloudOutlined)"> 创建空间 </a-button>
+        <a-button type="primary" href="/add_space" :icon="h(CloudOutlined)"> 创建空间 </a-button>
       </a-space>
     </a-flex>
     <div style="margin-bottom: 12px" />
@@ -45,7 +45,7 @@
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
-      :scroll="{ x: 1500, y: 469 }"
+      :scroll="{ x: 1300, y: 469 }"
       :loading="loading"
     >
       <template #bodyCell="{ column, record }">
@@ -67,8 +67,9 @@
             已使用容量：{{ formatSize(record.totalSize) }} /
             {{ formatSizeNoDecimalFraction(record.maxSize) }}
           </div>
-          <div>已使用百分比：{{ ((record.totalSize / record.maxSize) * 100).toFixed(2) }} %</div>
-          <div>已上传图片：{{ record.totalCount }} / {{ record.maxCount }} 张</div>
+          <div>已使用 {{ ((record.totalSize / record.maxSize) * 100).toFixed(2) }} % 的空间</div>
+          <div>已上传图片：{{ record.totalCount }} 张 / {{ record.maxCount }} 张</div>
+          <div>可上传图片： {{ record.maxCount - record.totalCount }} 张</div>
         </template>
         <template v-if="column.dataIndex === 'createTime'">
           {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
@@ -78,7 +79,7 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space wrap>
-            <a-button :icon="h(EditOutlined)" type="primary" :href="`/edit_space?id=${record.id}`">
+            <a-button :icon="h(EditOutlined)" type="primary" :href="`/admin/update_space?id=${record.id}`">
               编辑
             </a-button>
             <!-- 删除空间 气泡确认框 -->
@@ -113,40 +114,37 @@ import {
   EditOutlined,
   DeleteOutlined,
   CloudOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  FileAddOutlined,
-  FolderAddOutlined,
 } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize, formatSizeNoDecimalFraction } from '../../utils'
-import { SPACE_LEVEL_ENUM, SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '../../constants/space.ts'
+import { SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '../../constants/space.ts'
 
 // 空间管理表格第一行信息
 const columns = [
   {
     title: '空间Id',
     dataIndex: 'id',
-    width: 195,
+    width: 185,
   },
   {
     title: '空间名称',
     dataIndex: 'spaceName',
-    width: 210,
+    width: 190,
   },
   {
     title: '空间级别',
     dataIndex: 'spaceLevel',
-    width: 130,
+    width: 135,
   },
   {
     title: '使用情况',
     dataIndex: 'spaceUseInfo',
+    width: 240,
   },
   {
-    title: '空间管理员Id',
+    title: '管理员Id',
     dataIndex: 'userId',
-    width: 195,
+    width: 185,
   },
   {
     title: '创建时间',
@@ -285,6 +283,6 @@ onMounted(() => {
 
 <style scoped>
 .spaceName {
-  margin-left: 340px;
+  margin-left: 300px;
 }
 </style>

@@ -50,7 +50,7 @@
           <!-- 图片操作 -->
           <a-space wrap>
             <a-button type="primary" @click="doDownload">
-              免费下载
+              下载
               <template #icon>
                 <DownloadOutlined />
               </template>
@@ -202,7 +202,13 @@ const doDownload = () => {
 
 // 编辑图片
 const doEdit = () => {
-  router.push('/edit_picture?id=' + picture.value.id)
+  router.push({
+    path: '/edit_picture',
+    query: {
+      id: picture.value.id,
+      spaceId: picture.value.spaceId,
+    },
+  })
 }
 
 // 删除图片
@@ -210,11 +216,12 @@ const doDelete = async () => {
   const id = props.id
   if (!id) {
     message.error('删除失败，该图片已不存在')
+    return
   }
   // @ts-ignore
   const res = await deletePictureUsingPost({ id })
   if (res.data.code === 0) {
-    message.success('删除成功，三秒后将返回上一页，点击“刷新数据”获取最新数据！')
+    message.success('删除图片成功，三秒后返回上一页')
     // 因为点击图片卡后是跳到新页面打开图片详情
     // 所有删除图片后，直接关闭当前页面
     // 延迟 3000 毫秒（3 秒）后关闭页面
@@ -223,7 +230,7 @@ const doDelete = async () => {
       window.close()
     }, 3500)
   } else {
-    message.error('删除失败，' + res.data.message)
+    message.error('删除图片失败，' + res.data.message)
   }
 }
 

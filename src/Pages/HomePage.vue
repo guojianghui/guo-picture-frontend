@@ -2,7 +2,7 @@
   <div id="homePage">
     <!-- 主页搜索框 -->
     <div class="search-bar">
-      <a-form layout="inline" :model="searchParams">
+      <a-form layout="inline" :model="searchParams" style="margin-top: 15px">
         <a-form-item class="refreshButton">
           <a-button :icon="h(SyncOutlined)" type="primary" size="large" @click="refreshData">
             刷新数据
@@ -65,59 +65,33 @@
       </a-checkable-tag>
     </div>
     <!-- 图片列表 -->
-    <a-list
-      :grid="{ gutter: 16, xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 6 }"
-      :data-source="dataList"
-      :pagination="pagination"
-      :loading="loading"
-    >
-      <template #renderItem="{ item: picture }">
-        <a-list-item style="padding: 0">
-          <!-- 单张图片 -->
-          <a-card hoverable style="width: 247px" @click="doClickPictureCard(picture)">
-            <template #cover>
-              <img
-                :alt="picture.name"
-                :src="picture.thumbnailUrl ?? picture.url"
-                style="height: 180px; object-fit: cover"
-              />
-            </template>
-            <a-card-meta :title="picture.name" type="inner">
-              <template #description>
-                <div style="margin-bottom: 3px">
-                  分类：
-                  <a-tag color="green">
-                    {{ picture.category }}
-                  </a-tag>
-                </div>
-                <div>
-                  标签：
-                  <a-tag v-for="tag in picture.tags" style="margin-bottom: 3px">
-                    {{ tag }}
-                  </a-tag>
-                </div>
-              </template>
-            </a-card-meta>
-          </a-card>
-        </a-list-item>
-      </template>
-    </a-list>
+    <picture-list :dataList="dataList" :loading="loading" />
+    <a-pagination
+      style="text-align: center"
+      show-quick-jumper
+      v-model:current="searchParams.current"
+      v-model:pageSize="searchParams.pageSize"
+      :page-size-options="pageSizeOptions"
+      :total="total"
+      :show-total="showTotal"
+      @change="onPageChange"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onBeforeUnmount, reactive, ref, h } from 'vue'
+import { onMounted, reactive, ref, h } from 'vue'
 import {
   listPictureTagCategoryUsingGet,
   listPictureVoByPageUsingPost,
-  listPictureVoByPageWithCacheUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import { useRoute } from 'vue-router'
 import { SyncOutlined } from '@ant-design/icons-vue'
+import PictureList from '@/components/PictureList.vue'
 
 const route = useRoute()
+
 
 // 定义数据类型
 const dataList = ref<API.PictureVO[]>([])
@@ -173,22 +147,16 @@ const fetchData = async () => {
 onMounted(() => {
   fetchData()
 })
-
+// 展示总条数
+const showTotal = (total) => `共 ${total} 张`;
 // 定义分页器参数
-const pagination = computed(() => {
-  return {
-    current: searchParams.current ?? 1,
-    pageSize: searchParams.pageSize ?? 10,
-    total: total.value,
-    // 改变分页展示
-    onChange: (current: number, pageSize: number) => {
-      searchParams.current = current
-      searchParams.pageSize = pageSize
-      fetchData()
-    },
-    // @ts-ignore
-  }
-})
+const onPageChange = (page: number, pageSize: number) => {
+  searchParams.current = page
+  searchParams.pageSize = pageSize
+  fetchData()
+}
+// 定义每页数据量操作选项
+const pageSizeOptions = ref<string[]>(['10', '18', '20', '30', '40', '50'])
 
 /**
  * 搜索图片
@@ -243,22 +211,6 @@ const getTagCategoryOptions = async () => {
 onMounted(() => {
   getTagCategoryOptions()
 })
-
-const router = useRouter()
-
-// 点击图片卡片跳转图片详情页并在新标签页打开
-const doClickPictureCard = (picture: API.PictureVO) => {
-  const loginUserStore = useLoginUserStore()
-  loginUserStore.fetchLoginUser()
-  const loginUser = loginUserStore.loginUser
-  const url = `/picture/${picture.id}`
-  if (loginUser.userName === '未登录') {
-    // message.error('登录后查看图片信息')
-    router.push(url)
-  } else {
-    window.open(url, '_blank')
-  }
-}
 
 const refreshData = async () => {
   await fetchData()

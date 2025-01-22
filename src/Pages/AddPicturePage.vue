@@ -3,6 +3,9 @@
     <h2 style="margin-bottom: 16px; text-align: center">
       {{ picture && uploadType === 'file' ? `点击图片可重新上传` : `创建图片` }}
     </h2>
+    <a-typography-paragraph type="secondary" style="text-align: center">
+      保存至：<a :href="'/'" target="_blank"> 公共云图库 </a>
+    </a-typography-paragraph>
     <!-- 选择图片上传方式 -->
     <a-tabs v-model:activeKey="uploadType">
       <a-tab-pane key="file" tab="文件上传">
@@ -49,9 +52,20 @@
         />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" block :icon="h(CloudUploadOutlined)">
-          创建图片至公共图库
-        </a-button>
+        <a-flex>
+          <a-button
+            type="text"
+            danger
+            @click="cancelUploadClearData"
+            block
+            :icon="h(CloseOutlined)"
+          >
+            取消创建
+          </a-button>
+          <a-button type="text" html-type="submit" block :icon="h(CloudUploadOutlined)">
+            创建图片至公共图库
+          </a-button>
+        </a-flex>
       </a-form-item>
     </a-form>
   </div>
@@ -61,12 +75,16 @@
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
 import { h, onMounted, reactive, ref } from 'vue'
-import { editPictureUsingPost, listPictureTagCategoryUsingGet } from '@/api/pictureController.ts'
+import {
+  deletePictureUsingPost,
+  editPictureUsingPost,
+  listPictureTagCategoryUsingGet,
+} from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
-import { CloudUploadOutlined } from '@ant-design/icons-vue'
+import { CloudUploadOutlined, CloseOutlined } from '@ant-design/icons-vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -111,6 +129,30 @@ const handleSubmit = async (values: any) => {
     })
   } else {
     message.error('创建失败，' + res.data.message)
+  }
+}
+
+/**
+ * 取消创建图片（同时删除图片对象存储和数据库的数据）
+ */
+const cancelUploadClearData = async () => {
+  // 前端校验一下id是否有效
+  // 注意删除图片的时候用id，因为deleteRequest请求体接收的是id，而不是pictureId
+  const id = picture.value?.id
+  if (!id) {
+    message.error('无需删除，该图片已不存在')
+    // 取消创建图片后，跳转到主页
+    router.push('/')
+    return
+  }
+  // @ts-ignore
+  const res = await deletePictureUsingPost({ id })
+  if (res.data.code === 0) {
+    message.success('取消创建图片成功')
+    // 取消创建图片后，跳转到主页
+    router.push('/')
+  } else {
+    message.error('取消创建图片失败，' + res.data.message)
   }
 }
 

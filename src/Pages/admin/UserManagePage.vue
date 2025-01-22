@@ -1,5 +1,12 @@
 <template>
   <div id="userManagePage">
+    <a-flex justify="space-between">
+      <h2 style="margin-left: 100px">用户管理</h2>
+      <a-space style="margin-right: 100px">
+        <a-button type="primary" href="/user/register" :icon="h(UserAddOutlined)"> 新增用户 </a-button>
+      </a-space>
+    </a-flex>
+    <div style="margin-bottom: 12px" />
     <!-- 用户搜索表单 -->
     <a-form layout="inline" :model="searchParams">
       <a-form-item label="用户Id" class="userId">
@@ -44,7 +51,7 @@
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
-      :scroll="{ x: 1500, y: 500 }"
+      :scroll="{ x: 1000, y: 480 }"
       :loading="loading"
     >
       <template #bodyCell="{ column, record }">
@@ -69,25 +76,26 @@
           {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-button
-            :icon="h(EditOutlined)"
-            type="primary"
-            @click="doEdit(record.id)"
-            class="editButton"
+          <a-space wrap>
+            <a-button
+              :icon="h(EditOutlined)"
+              type="primary"
+              @click="doEdit(record.id)"
             >编辑
-          </a-button>
-          <!-- 删除用户 气泡确认框 -->
-          <a-popconfirm
-            title="确定删除该用户吗？"
-            ok-text="确认"
-            cancel-text="取消"
-            @confirm="doDelete(record.id)"
-            @cancel="cancelDelete"
-          >
-            <a href="#">
-              <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 93%">删除</a-button>
-            </a>
-          </a-popconfirm>
+            </a-button>
+            <!-- 删除用户 气泡确认框 -->
+            <a-popconfirm
+              title="确定删除该用户吗？"
+              ok-text="确认"
+              cancel-text="取消"
+              @confirm="doDelete(record.id)"
+              @cancel="cancelDelete"
+            >
+              <a href="#">
+                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 93%">删除</a-button>
+              </a>
+            </a-popconfirm>
+          </a-space>
         </template>
       </template>
     </a-table>
@@ -101,7 +109,7 @@ import {
   listUserRoleUsingGet,
 } from '@/api/userController.ts'
 import { message } from 'ant-design-vue'
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { EditOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons-vue'
 
 import dayjs from 'dayjs'
 
@@ -110,17 +118,17 @@ const columns = [
   {
     title: '用户Id',
     dataIndex: 'id',
-    width: 200,
+    width: 190,
   },
   {
     title: '账号',
     dataIndex: 'userAccount',
-    width: 200,
+    width: 210,
   },
   {
     title: '昵称',
     dataIndex: 'userName',
-    width: 200,
+    width: 210,
   },
   {
     title: '头像',
@@ -136,12 +144,12 @@ const columns = [
   {
     title: '身份',
     dataIndex: 'userRole',
-    width: 180,
+    width: 155,
   },
   {
     title: '创建时间',
     dataIndex: 'createTime',
-    width: 210,
+    width: 215,
   },
   {
     title: '操作',
@@ -266,9 +274,5 @@ const doEdit = (id: number) => {
 <style scoped>
 .userId {
   margin-left: 270px;
-}
-
-.editButton {
-  margin-right: 8px;
 }
 </style>

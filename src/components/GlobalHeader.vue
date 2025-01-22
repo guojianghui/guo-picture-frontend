@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, h, ref } from 'vue'
+import { computed, h, onMounted, ref } from 'vue'
 import {
   HomeOutlined,
   TeamOutlined,

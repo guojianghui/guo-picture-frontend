@@ -64,11 +64,8 @@ const handleSubmit = async (values: any) => {
   if (res.data.code === 0 && res.data.data) {
     // 注册成功
     message.success('注册成功')
-    // 跳转登录页
-    await router.push({
-      path: '/user/login',
-      replace: true,
-    })
+    // 跳回上一页
+    router.back()
   } else {
     message.error('注册失败，' + res.data.message)
   }

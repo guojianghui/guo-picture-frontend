@@ -68,12 +68,12 @@
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
-      :scroll="{ x: 1500, y: 469 }"
+      :scroll="{ x: 1300, y: 460 }"
       :loading="loading"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.dataIndex === 'url'">
-          <a-image :src="record.url" style="width: 130px" />
+          <a-image :src="record.url" style="width: 150px" />
         </template>
         <template v-if="column.dataIndex === 'tags'">
           <a-space wrap>
@@ -140,8 +140,8 @@
             >
               <a href="#">
                 <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%"
-                  >删除</a-button
-                >
+                  >删除
+                </a-button>
               </a>
             </a-popconfirm>
           </a-space>
@@ -185,33 +185,35 @@ const columns = [
   {
     title: '图片',
     dataIndex: 'url',
-    width: 185,
+    width: 180,
   },
   {
     title: '图片名',
     dataIndex: 'name',
-    width: 160,
+    ellipsis: true,
+    width: 140,
   },
   {
     title: '简介',
     dataIndex: 'introduction',
     ellipsis: true,
-    width: 160,
+    width: 130,
   },
   {
     title: '分类',
     dataIndex: 'category',
+    ellipsis: true,
     width: 100,
   },
   {
     title: '标签',
     dataIndex: 'tags',
-    width: 135,
+    width: 80,
   },
   {
     title: '图片信息',
     dataIndex: 'picInfo',
-    width: 150,
+    width: 130,
   },
   {
     title: '创建人Id',
@@ -258,6 +260,9 @@ const fetchData = async () => {
     // ... 是展开运算符，它主要用于将 searchParams 对象中的所有可枚举属性展开并合并到另一个对象中，
     // 从而保证 searchParams 不会受到 fetchData 函数内其他操作的污染
     ...searchParams,
+    // 管理员在图片管理页面只能查看公共图片
+    // 如果要强行更新私有空间的图片信息，另行他法，不允许在图片管理页面进行更新
+    nullSpaceId: true,
   })
   if (res.data.code === 0 && res.data.data) {
     dataList.value = res.data.data.records ?? []

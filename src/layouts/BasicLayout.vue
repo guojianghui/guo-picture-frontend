@@ -4,9 +4,12 @@
       <a-layout-header class="header">
         <GlobalHeader />
       </a-layout-header>
-      <a-layout-content class="content">
-        <router-view />
-      </a-layout-content>
+      <a-layout>
+        <global-sider class="sider" v-if="!route.path.includes('/add_space')" />
+        <a-layout-content class="content">
+          <router-view />
+        </a-layout-content>
+      </a-layout>
       <a-layout-footer class="footer">
         <a href="https://gitee.com/jam-altman" target="_blank">
           果图图智能协同云图库 By 程序员果酱
@@ -18,7 +21,10 @@
 
 <script setup lang="ts">
 import GlobalHeader from '@/components/GlobalHeader.vue'
+import GlobalSider from '@/components/GlobalSider.vue'
+import { useRoute } from 'vue-router'
 
+const route = useRoute()
 </script>
 
 <style scoped>
@@ -26,6 +32,17 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
   padding-inline: 20px;
   background: white;
   color: unset;
+  margin-bottom: 1px;
+}
+
+#basicLayout .sider {
+  background: #fff;
+  border-right: 1px solid #eee;
+}
+
+#basicLayout :deep(.ant-menu-root) {
+  border-bottom: none !important;
+  border-inline-end: none !important;
 }
 
 #basicLayout .content {

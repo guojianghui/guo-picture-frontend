@@ -1,8 +1,14 @@
 <template>
   <div id="editPicturePage">
-    <h2 style="margin-bottom: 16px; text-align: center">修改图片</h2>
+    <h2 style="margin-bottom: 16px; text-align: center">编辑图片</h2>
+    <a-typography-paragraph v-if="spaceId" type="secondary" style="text-align: center">
+      保存至个人云：<a :href="`/space/${spaceId}`" target="_blank"> {{ spaceId }}</a>
+    </a-typography-paragraph>
+    <a-typography-paragraph v-if="picture" type="secondary" style="text-align: center">
+      点击图片可重新上传
+    </a-typography-paragraph>
     <!-- 图片上传组件 -->
-    <PictureUpload :picture="picture" :on-success="onSuccess" />
+    <PictureUpload :picture="picture" :spaceId="spaceId" :on-success="onSuccess" />
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -34,7 +40,9 @@
         />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" style="width: 100%"> 修改图片</a-button>
+        <a-button :icon="h(FileSyncOutlined)" type="primary" html-type="submit" style="width: 100%">
+          提交修改
+        </a-button>
       </a-form-item>
     </a-form>
   </div>
@@ -42,18 +50,24 @@
 
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref, h, computed } from 'vue'
 import {
   editPictureUsingPost,
   getPictureVoByIdUsingGet,
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
+import { FileSyncOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
 const pictureForm = reactive<API.PictureEditRequest>({})
+
+// 如果要上传图到个人云，获取空间Id，并用计算属性包裹
+const spaceId = computed(() => {
+  return route.query?.spaceId
+})
 
 /**
  * 图片上传成功，回显图片和图片名称
@@ -77,11 +91,12 @@ const handleSubmit = async (values: any) => {
   }
   const res = await editPictureUsingPost({
     id: pictureId,
+    spaceId: spaceId.value,
     ...values,
   })
   if (res.data.code === 0 && res.data.data) {
-    message.success('修改图片成功，图片库点击“刷新数据”才能获取最新图片数据喔！')
-    // 修改成功后返回图片管理页面
+    message.success('修改图片成功')
+    // 修改成功后返回上一页
     router.back()
   } else {
     message.error('修改图片失败，' + res.data.message)

@@ -6,7 +6,7 @@
       :custom-request="handleUpload"
       :before-upload="beforeUpload"
     >
-      <img v-if="picture?.url" :src="picture?.url" alt="avatar" />
+      <img v-if="picture?.url" :src="picture?.url" alt="图片解析出错，请稍候重试" />
       <div v-else>
         <loading-outlined v-if="loading"></loading-outlined>
         <plus-outlined v-else></plus-outlined>
@@ -31,6 +31,7 @@ const loading = ref<boolean>(false)
 interface Props {
   picture?: API.PictureVO
   // 图片上传成功后 通过这个函数传递新的图片返回展示
+  spaceId?: number
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 
@@ -43,7 +44,8 @@ const props = defineProps<Props>()
 const handleUpload = async ({ file }: any) => {
   loading.value = true
   try {
-    const params = props.picture ? { id: props.picture.id } : {}
+    const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
+    params.spaceId = props.spaceId
     const res = await uploadPictureByFileUsingPost(params, {}, file)
     // @ts-ignore
     if (res.data.code === 0 && res.data.data) {
