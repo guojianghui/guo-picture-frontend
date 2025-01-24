@@ -25,7 +25,12 @@
       @finish="handleSubmit"
     >
       <a-form-item label="图片名称" name="name">
-        <a-input v-model:value="pictureForm.name" placeholder="请输入图片名" allow-clear />
+        <a-input
+          v-model:value="pictureForm.name"
+          style="max-width: 320px"
+          placeholder="请输入图片名"
+          allow-clear
+        />
       </a-form-item>
       <a-form-item label="图片简介" name="introduction">
         <a-textarea
@@ -75,11 +80,11 @@
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
-import { computed, h, onMounted, reactive, ref } from 'vue'
+import { computed, h, onMounted, reactive, ref, watch } from 'vue'
 import {
   deletePictureUsingPost,
   editPictureUsingPost,
-  listPictureTagCategoryUsingGet
+  listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -156,6 +161,35 @@ const cancelUploadClearData = async () => {
     message.error('取消创建图片失败，' + res.data.message)
   }
 }
+
+// 监听图片名长度，超过18个字符给出警告
+watch(
+  () => pictureForm.name,
+  (newName) => {
+    if (newName && newName.length > 18) {
+      message.warn('图片名至多 18 个字符，请适当缩短')
+    }
+  },
+)
+// 监听图片简介长度，超过80个字符给出警告
+watch(
+  () => pictureForm.introduction,
+  (newIntroduction) => {
+    if (newIntroduction && newIntroduction.length > 80) {
+      message.warn('图片简介至多 80 个字符，请适当缩短')
+    }
+  },
+)
+// 监听图片标签数量，超过6个标签给出警告
+watch(
+  () => pictureForm.tags,
+  (newTags) => {
+    if (newTags && newTags.length > 6) {
+      message.warn('标签数量至多 6 个，请适当减少')
+    }
+  },
+  { deep: true },
+)
 
 const categoryOptions = ref<String[]>([])
 const tagOptions = ref<String[]>()

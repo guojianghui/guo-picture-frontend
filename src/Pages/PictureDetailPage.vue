@@ -46,13 +46,28 @@
             <a-descriptions-item label="大小">
               {{ formatSize(picture.picSize) }}
             </a-descriptions-item>
+            <a-descriptions-item label="创建时间">
+              {{ dayjs(picture.createTime).format('YYYY-MM-DD HH:mm:ss') }}
+            </a-descriptions-item>
           </a-descriptions>
           <!-- 图片操作 -->
           <a-space wrap>
-            <a-button type="primary" @click="doDownload">
+            <a-button type="primary" @click="downloadOrigin" v-if="picture.originView === 1">
               下载
               <template #icon>
                 <DownloadOutlined />
+              </template>
+            </a-button>
+            <a-button type="primary" @click="downloadCompressed" v-if="picture.originView === 0">
+              下载
+              <template #icon>
+                <DownloadOutlined />
+              </template>
+            </a-button>
+            <a-button type="primary" @click="downloadThumbnail">
+              缩略图
+              <template #icon>
+                <CompressOutlined />
               </template>
             </a-button>
             <a-button v-if="canEdit" :icon="h(EditOutlined)" type="primary" @click="doEdit">
@@ -111,11 +126,13 @@ import {
   DownloadOutlined,
   CheckOutlined,
   CloseOutlined,
+  CompressOutlined,
   ArrowLeftOutlined,
 } from '@ant-design/icons-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { useRouter } from 'vue-router'
 import { PIC_REVIEW_STATUS_ENUM } from '@/constants/picture.ts'
+import dayjs from 'dayjs'
 
 interface Props {
   id: string | number
@@ -195,9 +212,19 @@ onMounted(() => {
   fetchPictureDetail()
 })
 
-// 下载图片
-const doDownload = () => {
+// 下载原图
+const downloadOrigin = () => {
+  downloadImage(picture.value.originUrl)
+}
+
+// 下载压缩图
+const downloadCompressed = () => {
   downloadImage(picture.value.url)
+}
+
+// 下载缩略图
+const downloadThumbnail = () => {
+  downloadImage(picture.value.thumbnailUrl)
 }
 
 // 编辑图片

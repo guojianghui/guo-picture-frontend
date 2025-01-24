@@ -35,12 +35,39 @@
             </a-card-meta>
             <template v-if="spaceId" #actions>
               <!-- 图片快捷操作 -->
-              <!-- 下载图片 -->
-              <a-space @click="(down) => doDownload(picture, down)">
-                <a-button size="small" type="link">
+              <!-- 下载原图 -->
+              <a-space
+                @click="(down) => downloadOrigin(picture, down)"
+                v-if="picture.originView === 1"
+              >
+                <a-button size="small" type="text" :style="{ color: '#1677FF' }">
                   下载
                   <template #icon>
                     <DownloadOutlined />
+                  </template>
+                </a-button>
+              </a-space>
+              <!-- 下载压缩 -->
+              <a-space
+                @click="(down) => downloadCompressed(picture, down)"
+                v-if="picture.originView === 0"
+              >
+                <a-button size="small" type="text" :style="{ color: 'blue' }">
+                  下载
+                  <template #icon>
+                    <DownloadOutlined />
+                  </template>
+                </a-button>
+              </a-space>
+              <!-- 下载缩略图 -->
+              <a-space
+                @click="(down) => downloadThumbnail(picture, down)"
+                v-if="picture.originView !== 1 && picture.originView !== 0"
+              >
+                <a-button size="small" type="text">
+                  缩略图
+                  <template #icon>
+                    <CompressOutlined />
                   </template>
                 </a-button>
               </a-space>
@@ -58,7 +85,7 @@
               >
                 <a href="#">
                   <a-space @click="(ed) => doDelete(picture, ed)">
-                    <a-button size="small" :icon="h(DeleteOutlined)" danger type="link">
+                    <a-button size="small" :icon="h(DeleteOutlined)" danger type="text">
                       删除
                     </a-button>
                   </a-space>
@@ -76,7 +103,12 @@
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { h } from 'vue'
-import { DeleteOutlined, DownloadOutlined, EditOutlined } from '@ant-design/icons-vue'
+import {
+  CompressOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+} from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { deletePictureUsingPost } from '@/api/pictureController.ts'
 import { downloadImage } from '@/utils'
@@ -110,11 +142,25 @@ const doClickPictureCard = (picture: API.PictureVO) => {
   }
 }
 
-// 下载图片
-const doDownload = (picture: API.PictureVO, down) => {
+// 下载原图
+const downloadOrigin = (picture: API.PictureVO, down) => {
+  // 阻止冒泡
+  down.stopPropagation()
+  downloadImage(picture.originUrl)
+}
+
+// 下载压缩图
+const downloadCompressed = (picture: API.PictureVO, down) => {
   // 阻止冒泡
   down.stopPropagation()
   downloadImage(picture.url)
+}
+
+// 下载缩略图
+const downloadThumbnail = (picture: API.PictureVO, down) => {
+  // 阻止冒泡
+  down.stopPropagation()
+  downloadImage(picture.thumbnailUrl)
 }
 
 // 编辑图片

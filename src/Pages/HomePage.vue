@@ -100,7 +100,7 @@ const total = ref(0)
 // 定义搜索条件
 const searchParams = reactive<API.PictureQueryRequest>({
   // @ts-ignore
-  searchText: route.query.searchText,
+  searchText: route.query.namePrefix,
   // @ts-ignore
   category: route.query.category,
   // @ts-ignore
@@ -118,21 +118,12 @@ const fetchData = async () => {
   // 转换搜索参数
   const params = {
     ...searchParams,
-    tags: [] as string[],
   }
   // 选中分类参数
   if (selectedCategory.value !== 'all') {
     // @ts-ignore
     params.category = selectedCategory.value
   }
-  // 选中标签列表参数
-  // [true, false, true...] => ['搞笑', （为false代表无）, '生活'...]
-  selectedTagList.value.forEach((useTag, index) => {
-    if (useTag) {
-      // @ts-ignore
-      params.tags.push(tagList.value[index])
-    }
-  })
   const res = await listPictureVoByPageUsingPost(params)
   if (res.data.code === 0 && res.data.data) {
     dataList.value = res.data.data.records ?? []

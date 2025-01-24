@@ -1,7 +1,7 @@
 <template>
   <div id="spaceDetailPage">
     <!-- 空间信息 -->
-    <a-flex justify="space-between" style="margin-left: 100px;margin-right: 100px">
+    <a-flex justify="space-between" style="margin-left: 100px; margin-right: 100px">
       <h2>{{ space.spaceName }}（个人云）</h2>
       <a-space size="middle">
         <a-button
@@ -10,11 +10,8 @@
           :icon="h(CloudUploadOutlined)"
           >上传新图片
         </a-button>
-        <a-button
-          type="primary"
-          :href="`/edit_space?id=${space.id}`"
-          :icon="h(EditOutlined)"
-        >编辑云信息
+        <a-button type="primary" :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)"
+          >编辑云信息
         </a-button>
         <a-popover trigger="hover" placement="top" :color="'black'">
           <template #content>
@@ -37,15 +34,22 @@
           </template>
           <a-progress
             type="circle"
-            :size="80"
+            :size="70"
             :percent="((space.totalSize * 100) / space.maxSize).toFixed(2)"
           />
         </a-popover>
       </a-space>
     </a-flex>
-    <div style="margin-bottom: 18px" />
+    <!-- 图片搜索表单 -->
+    <picture-search-form :onSearch="doSearch" />
+    <div style="margin-bottom: 27px" />
     <!-- 图片列表 -->
-    <picture-list :dataList="dataList" :spaceId="space.id" :loading="loading" :onReload="fetchData"/>
+    <picture-list
+      :dataList="dataList"
+      :spaceId="space.id"
+      :loading="loading"
+      :onReload="fetchData"
+    />
     <template></template>
     <a-pagination
       style="text-align: center"
@@ -64,20 +68,12 @@
 import { onMounted, ref, h, reactive } from 'vue'
 import { getSpaceVoByIdUsingGet, getSpaceByIdUsingGet } from '@/api/spaceController.ts'
 import { message } from 'ant-design-vue'
-import {
-  EditOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  ArrowLeftOutlined,
-  FileAddOutlined, CloudUploadOutlined
-} from '@ant-design/icons-vue'
-import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
-import { useRoute, useRouter } from 'vue-router'
+import { EditOutlined, CloudUploadOutlined } from '@ant-design/icons-vue'
+import { useRoute } from 'vue-router'
 import { listPictureVoByPageUsingPost } from '@/api/pictureController.ts'
 import PictureList from '@/components/PictureList.vue'
 import { formatSize, formatSizeNoDecimalFraction } from '@/utils'
+import PictureSearchForm from '@/components/PictureSearchForm.vue'
 
 const props = defineProps<{
   id: string | number
@@ -117,7 +113,7 @@ const dataList = ref<API.PictureVO[]>([])
 // 分页数据总数
 const total = ref(0)
 // 定义搜索条件
-const searchParams = reactive<API.PictureQueryRequest>({
+const searchParams = ref<API.PictureQueryRequest>({
   // @ts-ignore
   searchText: route.query.searchText,
   // @ts-ignore
@@ -136,9 +132,8 @@ const fetchData = async () => {
   loading.value = true
   // 转换搜索参数
   const params = {
+    ...searchParams.value,
     spaceId: props.id,
-    ...searchParams,
-    tags: [] as string[],
   }
   // @ts-ignore
   const res = await listPictureVoByPageUsingPost(params)
@@ -156,17 +151,29 @@ onMounted(() => {
   fetchData()
 })
 
+/**
+ * 搜索图片
+ */
+const doSearch = (newSearchParams: API.PictureQueryRequest) => {
+  // 搜索后回到第一页
+  searchParams.value = {
+    ...searchParams.value,
+    ...newSearchParams,
+  }
+  searchParams.value.current = 1
+  fetchData()
+}
+
 // 展示总条数
-const showTotal = (total) => `共 ${total} 张`;
+const showTotal = (total) => `共 ${total} 张`
 // 定义分页器参数
 const onPageChange = (page: number, pageSize: number) => {
-  searchParams.current = page
-  searchParams.pageSize = pageSize
+  searchParams.value.current = page
+  searchParams.value.pageSize = pageSize
   fetchData()
 }
 // 定义每页数据量操作选项
 const pageSizeOptions = ref<string[]>(['10', '18', '20', '30', '40', '50'])
-
 </script>
 
 <style scoped>

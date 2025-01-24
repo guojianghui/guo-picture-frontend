@@ -34,7 +34,7 @@
     </a-form>
     <a-card title="云空间级别介绍">
       <a-typography-paragraph>
-        支持创建 普通版、会员版、超级会员版 三种个人云空间
+        支持创建 普通版 会员版 超级会员版 三种个人云空间
       </a-typography-paragraph>
       <a-typography-paragraph v-if="spaceLevelList[0]">
         {{ spaceLevelList[0].text }}：最大容量{{
@@ -58,7 +58,12 @@
             <question-circle-outlined style="color: #1677ff" />
           </template>
           <a href="#">
-            <a-button v-if="loginUser.userRole === 'user'" :icon="h(SketchOutlined)" type="link">
+            <a-button
+              v-if="loginUser.userRole === 'user'"
+              :icon="h(SketchOutlined)"
+              type="link"
+              :style="{ color: '#E4080A', opacity: 0.9 }"
+            >
               开通会员
             </a-button>
           </a>
@@ -71,7 +76,7 @@
         ，可上传{{ spaceLevelList[2].maxCount }}张图片
         <!-- 开通超级会员 气泡确认框 -->
         <a-popconfirm
-          title="确认开通会员吗?"
+          title="确认开通超级会员吗?"
           ok-text="确认"
           cancel-text="取消"
           @cancel="upgradeUserRoleToSvip"
@@ -84,6 +89,7 @@
               v-if="loginUser.userRole === 'user' || loginUser.userRole === 'vip'"
               :icon="h(CrownOutlined)"
               type="link"
+              :style="{ color: '#9400D3', opacity: 0.9 }"
             >
               开通超级会员
             </a-button>
@@ -131,7 +137,7 @@ const handleSelectChange = (value: number) => {
       // @ts-ignore
       spaceForm.spaceLevel = selectedOption.label.split('【')[0]
     }
-  } else if (value === null){
+  } else if (value === null) {
     // @ts-ignore
     spaceForm.spaceLevel = null
   }

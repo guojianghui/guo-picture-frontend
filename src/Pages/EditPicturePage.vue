@@ -12,7 +12,12 @@
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
-        <a-input v-model:value="pictureForm.name" placeholder="请输入图片名" allow-clear />
+        <a-input
+          v-model:value="pictureForm.name"
+          placeholder="请输入图片名"
+          style="max-width: 320px"
+          allow-clear
+        />
       </a-form-item>
       <a-form-item label="图片简介" name="introduction">
         <a-textarea
@@ -40,9 +45,19 @@
         />
       </a-form-item>
       <a-form-item>
-        <a-button :icon="h(FileSyncOutlined)" type="primary" html-type="submit" style="width: 100%">
-          提交修改
-        </a-button>
+        <a-flex>
+          <a-button type="text" danger @click="cancelEditPicture" block :icon="h(CloseOutlined)">
+            取消修改
+          </a-button>
+          <a-button
+            :icon="h(FileSyncOutlined)"
+            type="primary"
+            html-type="submit"
+            style="width: 100%"
+          >
+            提交修改
+          </a-button>
+        </a-flex>
       </a-form-item>
     </a-form>
   </div>
@@ -50,13 +65,13 @@
 
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
-import { onMounted, reactive, ref, h, computed } from 'vue'
+import { onMounted, reactive, ref, h, computed, watch } from 'vue'
 import {
   editPictureUsingPost,
   getPictureVoByIdUsingGet,
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
-import { FileSyncOutlined } from '@ant-design/icons-vue'
+import { CloseOutlined, FileSyncOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -95,13 +110,50 @@ const handleSubmit = async (values: any) => {
     ...values,
   })
   if (res.data.code === 0 && res.data.data) {
-    message.success('修改图片成功')
+    message.success('修改图片信息成功')
     // 修改成功后返回上一页
     router.back()
   } else {
-    message.error('修改图片失败，' + res.data.message)
+    message.error('修改失败，' + res.data.message)
   }
 }
+
+/**
+ * 取消修改图片信息
+ */
+const cancelEditPicture = () => {
+  message.success('取消修改图片成功')
+  router.back()
+}
+
+// 监听图片名长度，超过18个字符给出警告
+watch(
+  () => pictureForm.name,
+  (newName) => {
+    if (newName && newName.length > 18) {
+      message.warn('图片名至多 18 个字符，请适当缩短')
+    }
+  },
+)
+// 监听图片简介长度，超过80个字符给出警告
+watch(
+  () => pictureForm.introduction,
+  (newIntroduction) => {
+    if (newIntroduction && newIntroduction.length > 80) {
+      message.warn('图片简介至多 80 个字符，请适当缩短')
+    }
+  },
+)
+// 监听图片标签数量，超过6个标签给出警告
+watch(
+  () => pictureForm.tags,
+  (newTags) => {
+    if (newTags && newTags.length > 6) {
+      message.warn('标签数量至多 6 个，请适当减少')
+    }
+  },
+  { deep: true },
+)
 
 const categoryOptions = ref<String[]>([])
 const tagOptions = ref<String[]>()
@@ -130,6 +182,16 @@ const getTagCategoryOptions = async () => {
     message.error('默认分类标签列表展示失败，' + res.data.message)
   }
 }
+
+// 监听图片名长度，超过18个字符给出警告
+watch(
+  () => pictureForm.name,
+  (newName) => {
+    if (newName && newName.length > 18) {
+      message.warn('图片名至多18个字符，请适当缩短')
+    }
+  },
+)
 
 onMounted(() => {
   getTagCategoryOptions()

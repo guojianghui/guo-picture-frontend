@@ -71,6 +71,12 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponsePictureFormatVO_ = {
+    code?: number
+    data?: PictureFormatVO
+    message?: string
+  }
+
   type BaseResponsePictureTagCategoryVO_ = {
     code?: number
     data?: PictureTagCategoryVO
@@ -218,6 +224,7 @@ declare namespace API {
     isDelete?: number
     name?: string
     originUrl?: string
+    originView?: number
     picFormat?: string
     picHeight?: number
     picScale?: number
@@ -243,9 +250,14 @@ declare namespace API {
     tags?: string[]
   }
 
+  type PictureFormatVO = {
+    formatList?: string[]
+  }
+
   type PictureQueryRequest = {
     category?: string
     current?: number
+    endEditTime?: string
     id?: number
     introduction?: string
     name?: string
@@ -264,6 +276,7 @@ declare namespace API {
     sortField?: string
     sortOrder?: string
     spaceId?: number
+    startEditTime?: string
     tags?: string[]
     userId?: number
   }
@@ -312,6 +325,7 @@ declare namespace API {
     introduction?: string
     name?: string
     originUrl?: string
+    originView?: number
     picFormat?: string
     picHeight?: number
     picScale?: number
