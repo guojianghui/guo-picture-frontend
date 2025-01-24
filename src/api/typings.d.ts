@@ -11,6 +11,18 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponseListImageSearchResult_ = {
+    code?: number
+    data?: ImageSearchResult[]
+    message?: string
+  }
+
+  type BaseResponseListPictureVO_ = {
+    code?: number
+    data?: PictureVO[]
+    message?: string
+  }
+
   type BaseResponseListSpaceLevel_ = {
     code?: number
     data?: SpaceLevel[]
@@ -153,6 +165,11 @@ declare namespace API {
     id?: number
   }
 
+  type ImageSearchResult = {
+    fromUrl?: string
+    thumbUrl?: string
+  }
+
   type LoginMaskedUserVO = {
     createTime?: string
     editTime?: string
@@ -225,6 +242,7 @@ declare namespace API {
     name?: string
     originUrl?: string
     originView?: number
+    picColor?: string
     picFormat?: string
     picHeight?: number
     picScale?: number
@@ -263,6 +281,7 @@ declare namespace API {
     name?: string
     nullSpaceId?: boolean
     pageSize?: number
+    picColor?: string
     picFormat?: string
     picHeight?: number
     picScale?: number
@@ -297,6 +316,7 @@ declare namespace API {
     id?: number
     introduction?: string
     name?: string
+    picColor?: string
     tags?: string[]
   }
 
@@ -326,6 +346,7 @@ declare namespace API {
     name?: string
     originUrl?: string
     originView?: number
+    picColor?: string
     picFormat?: string
     picHeight?: number
     picScale?: number
@@ -338,6 +359,15 @@ declare namespace API {
     url?: string
     user?: MaskedUserVO
     userId?: number
+  }
+
+  type SearchPictureByColorRequest = {
+    picColor?: string
+    spaceId?: number
+  }
+
+  type SearchPictureByPictureRequest = {
+    pictureId?: number
   }
 
   type Space = {

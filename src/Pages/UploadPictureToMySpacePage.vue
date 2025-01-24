@@ -4,7 +4,7 @@
       {{ picture && uploadType === 'file' ? `点击图片可重新上传` : `上传新图片` }}
     </h2>
     <a-typography-paragraph v-if="spaceId" type="secondary" style="text-align: center">
-      保存至个人云：<a :href="`/space/${spaceId}`" target="_blank"> {{ spaceId }}</a>
+      保存至个人云：<a :href="`/space/${spaceId}`" target="_blank"> {{ spaceName ?? spaceId }}</a>
     </a-typography-paragraph>
     <!-- 选择图片上传方式 -->
     <a-tabs v-model:activeKey="uploadType">
@@ -89,6 +89,7 @@ import {
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CloseOutlined, CloudUploadOutlined } from '@ant-design/icons-vue'
+import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -104,6 +105,20 @@ const route = useRoute()
 const spaceId = computed(() => {
   return route.query?.spaceId
 })
+
+const spaceName = ref<string>()
+
+const getSpaceName = async () => {
+  const res = await getSpaceVoByIdUsingGet({
+    // @ts-ignore
+    id: spaceId.value,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    spaceName.value = res.data.data?.spaceName
+  } else {
+    message.error('获取个人云名称失败，' + res.data.message)
+  }
+}
 /**
  * 图片上传成功，回显图片和图片名称
  * @param newPicture
@@ -221,6 +236,7 @@ const getTagCategoryOptions = async () => {
 
 onMounted(() => {
   getTagCategoryOptions()
+  getSpaceName()
 })
 </script>
 

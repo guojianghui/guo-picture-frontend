@@ -4,20 +4,24 @@
       <!-- 图片预览 -->
       <a-col :sm="24" :md="16">
         <a-card title="点击图片预览">
-          <a-image :src="picture.url" style="max-height: 560px; object-fit: contain" />
+          <a-image
+            :al="picture.name"
+            :src="picture.url"
+            style="max-height: 560px; object-fit: contain"
+          />
         </a-card>
       </a-col>
       <!-- 图片信息区域 -->
       <a-col :sm="24" :md="8">
         <a-card title="图片信息">
           <a-descriptions :column="1">
-            <a-descriptions-item label="作者">
+            <a-descriptions-item label="分享者">
               <a-space>
                 <a-avatar :size="24" :src="picture.user?.userAvatar" />
                 <div>{{ picture.user?.userName }}</div>
               </a-space>
             </a-descriptions-item>
-            <a-descriptions-item label="名称">
+            <a-descriptions-item label="图片名">
               {{ picture.name ?? '未命名' }}
             </a-descriptions-item>
             <a-descriptions-item label="简介">
@@ -49,6 +53,19 @@
             <a-descriptions-item label="创建时间">
               {{ dayjs(picture.createTime).format('YYYY-MM-DD HH:mm:ss') }}
             </a-descriptions-item>
+            <a-descriptions-item label="主色调">
+              <a-space>
+                {{ toHexColor(picture.picColor) ?? '-' }}
+                <div
+                  v-if="picture.picColor"
+                  :style="{
+                    backgroundColor: toHexColor(picture.picColor),
+                    width: '16px',
+                    height: '16px',
+                  }"
+                />
+              </a-space>
+            </a-descriptions-item>
           </a-descriptions>
           <!-- 图片操作 -->
           <a-space wrap>
@@ -68,6 +85,12 @@
               缩略图
               <template #icon>
                 <CompressOutlined />
+              </template>
+            </a-button>
+            <a-button type="primary" @click="toSearchPicturePage">
+              相似图
+              <template #icon>
+                <SearchOutlined />
               </template>
             </a-button>
             <a-button v-if="canEdit" :icon="h(EditOutlined)" type="primary" @click="doEdit">
@@ -127,12 +150,13 @@ import {
   CheckOutlined,
   CloseOutlined,
   CompressOutlined,
-  ArrowLeftOutlined,
+  SearchOutlined,
 } from '@ant-design/icons-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { useRouter } from 'vue-router'
 import { PIC_REVIEW_STATUS_ENUM } from '@/constants/picture.ts'
 import dayjs from 'dayjs'
+import { toHexColor } from '@/utils/HexColor.ts'
 
 interface Props {
   id: string | number
@@ -227,6 +251,12 @@ const downloadThumbnail = () => {
   downloadImage(picture.value.thumbnailUrl)
 }
 
+// 搜索相似图
+const toSearchPicturePage = () => {
+  // 携带参数跳转识图页面
+  window.open(`/search_picture?pictureId=${picture.value.id}`)
+}
+
 // 编辑图片
 const doEdit = () => {
   router.push({
@@ -287,6 +317,12 @@ const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
 const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
 }
+
+// 如果要上传图到个人云，获取空间Id，并用计算属性包裹
+const standardColor = computed(() => {
+  return toHexColor(picture.value.picColor)
+})
+
 </script>
 
 <style scoped>

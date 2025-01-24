@@ -4,6 +4,10 @@
     <a-flex justify="space-between" style="margin-left: 100px; margin-right: 100px">
       <h2>{{ space.spaceName }}（个人云）</h2>
       <a-space size="middle">
+        <!-- 主色调搜索 -->
+        <a-form-item label="主色调搜索" style="margin-top: 23px">
+          <color-picker format="hex" @pureColorChange="onColorChange" />
+        </a-form-item>
         <a-button
           type="primary"
           :href="`/upload_picture_to_my_space?spaceId=${space.id}`"
@@ -65,15 +69,20 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, h, reactive } from 'vue'
-import { getSpaceVoByIdUsingGet, getSpaceByIdUsingGet } from '@/api/spaceController.ts'
+import { onMounted, ref, h } from 'vue'
+import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 import { message } from 'ant-design-vue'
 import { EditOutlined, CloudUploadOutlined } from '@ant-design/icons-vue'
 import { useRoute } from 'vue-router'
-import { listPictureVoByPageUsingPost } from '@/api/pictureController.ts'
+import {
+  listPictureVoByPageUsingPost,
+  searchPictureByColorUsingPost,
+} from '@/api/pictureController.ts'
 import PictureList from '@/components/PictureList.vue'
 import { formatSize, formatSizeNoDecimalFraction } from '@/utils'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
+import { ColorPicker } from 'vue3-colorpicker'
+import 'vue3-colorpicker/style.css'
 
 const props = defineProps<{
   id: string | number
@@ -139,11 +148,11 @@ const fetchData = async () => {
   const res = await listPictureVoByPageUsingPost(params)
   if (res.data.code === 0 && res.data.data) {
     dataList.value = res.data.data.records ?? []
-    loading.value = false
     total.value = res.data.data.total ?? 0
   } else {
     message.error('获取图片数据失败' + res.data.message)
   }
+  loading.value = false
 }
 
 // 首次进入图片管理页面，请求一次默认搜索的图片数据
@@ -165,6 +174,7 @@ const doSearch = (newSearchParams: API.PictureQueryRequest) => {
 }
 
 // 展示总条数
+// @ts-ignore
 const showTotal = (total) => `共 ${total} 张`
 // 定义分页器参数
 const onPageChange = (page: number, pageSize: number) => {
@@ -174,10 +184,31 @@ const onPageChange = (page: number, pageSize: number) => {
 }
 // 定义每页数据量操作选项
 const pageSizeOptions = ref<string[]>(['10', '18', '20', '30', '40', '50'])
+
+/**
+ * 主色调搜索相似图片
+ * @param color
+ */
+const onColorChange = async (color: string) => {
+  loading.value = true
+  const res = await searchPictureByColorUsingPost({
+    picColor: color,
+    spaceId: props.id,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    const data = res.data.data ?? []
+    dataList.value = data
+    total.value = data.length
+    message.success('相似主色调图片搜索成功')
+  } else {
+    message.error('搜索失败' + res.data.message)
+  }
+  loading.value = false
+}
 </script>
 
 <style scoped>
 #spaceDetailPage {
-  margin-bottom: 16px;
+
 }
 </style>

@@ -52,7 +52,7 @@
                 @click="(down) => downloadCompressed(picture, down)"
                 v-if="picture.originView === 0"
               >
-                <a-button size="small" type="text" :style="{ color: 'blue' }">
+                <a-button size="small" type="text" :style="{ color: '#1677FF' }">
                   下载
                   <template #icon>
                     <DownloadOutlined />

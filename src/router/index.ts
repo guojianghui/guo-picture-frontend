@@ -15,6 +15,7 @@ import MySpacePage from '@/Pages/MySpacePage.vue'
 import SpaceDetailPage from '@/Pages/SpaceDetailPage.vue'
 import UploadPictureToMySpacePage from '@/Pages/UploadPictureToMySpacePage.vue'
 import AddPicturePage from '@/Pages/AddPicturePage.vue'
+import SearchPicturePage from '@/Pages/SearchPicturePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -55,6 +56,11 @@ const router = createRouter({
       name: '空间详情',
       component: SpaceDetailPage,
       props: true,
+    },
+    {
+      path: '/search_picture',
+      name: '果酱识图',
+      component: SearchPicturePage,
     },
     {
       path: '/add_space',
