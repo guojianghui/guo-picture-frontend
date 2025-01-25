@@ -130,6 +130,21 @@ export async function doPictureReviewUsingPost(
   })
 }
 
+/** searchPictureForAdminByColor POST /api/picture/search/admin_color */
+export async function searchPictureForAdminByColorUsingPost(
+  body: API.SearchPictureByColorRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseListPicture_>('/api/picture/search/admin_color', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** searchPictureByColor POST /api/picture/search/color */
 export async function searchPictureByColorUsingPost(
   body: API.SearchPictureByColorRequest,

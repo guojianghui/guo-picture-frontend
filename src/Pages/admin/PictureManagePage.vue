@@ -2,6 +2,12 @@
   <div id="pictureManagePage">
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">图片管理</h2>
+      <a-space>
+        <!-- 主色调搜索 -->
+        <a-form-item label="主色调相似匹配" style="margin-top: 3px">
+          <color-picker format="hex" @pureColorChange="onColorChange" />
+        </a-form-item>
+      </a-space>
       <a-space style="margin-right: 100px">
         <a-button type="primary" href="/add_picture" :icon="h(FileAddOutlined)">创建图片</a-button>
         <a-button type="primary" href="/add_picture/batch" :icon="h(FolderAddOutlined)">
@@ -11,9 +17,9 @@
     </a-flex>
     <div style="margin-bottom: 12px" />
     <!-- 图片搜索表单 -->
-    <div style="display: flex; margin: auto; align-items: center; justify-content: center;">
+    <div style="display: flex; margin: auto; align-items: center; justify-content: center">
       <a-form layout="inline" :model="searchParams">
-        <a-form-item label="图片Id" class="pictureId">
+        <a-form-item>
           <a-input
             v-model:value="searchParams.id"
             placeholder="精确搜索"
@@ -21,7 +27,7 @@
             @change="doSearch"
           />
         </a-form-item>
-        <a-form-item label="关键词">
+        <a-form-item>
           <a-input
             v-model:value="searchParams.searchText"
             placeholder="模糊搜索图片名、简介、分类、标签"
@@ -30,28 +36,28 @@
             @change="doSearch"
           />
         </a-form-item>
-        <a-form-item label="分类">
+        <a-form-item>
           <a-auto-complete
             v-model:value="searchParams.category"
-            placeholder="可自定义输入搜索分类"
+            placeholder="输入搜索分类"
             :options="categoryOptions"
             style="min-width: 180px"
             allow-clear
             @change="doSearch"
           />
         </a-form-item>
-        <a-form-item label="标签">
+        <a-form-item>
           <a-select
             v-model:value="searchParams.tags"
             mode="tags"
-            placeholder="可自定义输入搜索标签"
+            placeholder="输入搜索标签"
             :options="tagOptions"
             style="min-width: 180px"
             allow-clear
             @change="doSearch"
           />
         </a-form-item>
-        <a-form-item label="审核状态">
+        <a-form-item>
           <a-select
             v-model:value="searchParams.reviewStatus"
             placeholder="选择审核状态"
@@ -60,6 +66,11 @@
             style="min-width: 125px"
             @change="doSearch"
           />
+        </a-form-item>
+        <a-form-item>
+          <a-button :icon="h(ClearOutlined)" type="primary" @click="clearSearchParams">
+            重置搜索或匹配
+          </a-button>
         </a-form-item>
       </a-form>
     </div>
@@ -159,6 +170,8 @@ import {
   doPictureReviewUsingPost,
   listPictureByPageUsingPost,
   listPictureTagCategoryUsingGet,
+  searchPictureByColorUsingPost,
+  searchPictureForAdminByColorUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import {
@@ -168,6 +181,7 @@ import {
   CloseOutlined,
   FileAddOutlined,
   FolderAddOutlined,
+  ClearOutlined,
 } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize } from '../../utils'
@@ -176,6 +190,7 @@ import {
   PIC_REVIEW_STATUS_MAP,
   PIC_REVIEW_STATUS_OPTIONS,
 } from '../../constants/picture.ts'
+import { ColorPicker } from 'vue3-colorpicker'
 
 // 图片管理表格第一行信息
 const columns = [
@@ -390,9 +405,49 @@ const getTagCategoryOptions = async () => {
 onMounted(() => {
   getTagCategoryOptions()
 })
+
+/**
+ * 主色调搜索相似图片
+ * @param color
+ */
+const onColorChange = async (color: string) => {
+  loading.value = true
+  const res = await searchPictureForAdminByColorUsingPost({
+    picColor: color,
+    // @ts-ignore
+    spaceId: null,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    const data = res.data.data ?? []
+    dataList.value = data
+    total.value = data?.length
+    message.success('匹配主色调相似图片成功，至多匹配18张图片')
+  } else {
+    message.error('匹配失败，' + res.data.message)
+  }
+  loading.value = false
+}
+
+/**
+ * 重置搜索或匹配条件
+ */
+const clearSearchParams = () => {
+  // 因为 SearchParams 是 reactive 对象
+  // 所以不要直接置为空对象，最好是把每个字段值设置为 undefined 或空数组
+  Object.keys(searchParams).forEach((key) => {
+    searchParams[key as keyof typeof searchParams] = undefined
+  })
+  searchParams.tags = []
+  // 初始化为空数组
+  searchParams.tags = []
+  searchParams.current = 1
+  searchParams.pageSize = 18
+  searchParams.sortField = ''
+  searchParams.sortOrder = 'descend'
+  // 清空后要通知父组件执行搜索
+  fetchData()
+  message.success('搜索条件或匹配方式已重置')
+}
 </script>
 
-<style scoped>
-.searchForm {
-}
-</style>
+<style scoped></style>

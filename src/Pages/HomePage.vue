@@ -345,6 +345,9 @@ const refreshData = async () => {
   message.success('刷新成功，图片库已是最新数据咯')
 }
 
+/**
+ * 重置搜索或匹配条件
+ */
 const clearSearchParams = () => {
   // 因为 SearchParams 是 reactive 对象
   // 所以不要直接置为空对象，最好是把每个字段值设置为 undefined 或空数组
