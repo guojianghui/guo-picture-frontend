@@ -111,13 +111,17 @@
               @click="clearSearchParams"
               size="large"
             >
-              重置搜索
+              重置搜索或匹配
             </a-button>
           </a-form-item>
           <a-form-item class="refreshButton">
             <a-button :icon="h(ReloadOutlined)" type="primary" size="large" @click="refreshData">
               刷新列表
             </a-button>
+          </a-form-item>
+          <!-- 主色调搜索 -->
+          <a-form-item label="主色调相似匹配" style="margin-top: 3px">
+            <color-picker format="hex" @pureColorChange="onColorChange" />
           </a-form-item>
         </div>
       </a-form>
@@ -160,11 +164,14 @@ import {
   listPictureFormatUsingGet,
   listPictureTagCategoryUsingGet,
   listPictureVoByPageUsingPost,
+  searchPictureByColorUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute } from 'vue-router'
-import { SyncOutlined, ClearOutlined , ReloadOutlined } from '@ant-design/icons-vue'
+import { ClearOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import PictureList from '@/components/PictureList.vue'
+import { ColorPicker } from 'vue3-colorpicker'
+import 'vue3-colorpicker/style.css'
 
 const route = useRoute()
 
@@ -230,17 +237,15 @@ const fetchData = async () => {
     const res = await listPictureVoByPageUsingPost(params)
     if (res.data && res.data.code === 0 && res.data.data) {
       dataList.value = res.data.data.records || []
-      loading.value = false
       total.value = res.data.data.total || 0
     } else {
-      message.error('获取图片数据失败' + (res.data?.message || ''))
-      loading.value = false
+      message.error('获取图片数据失败，' + (res.data?.message || ''))
     }
   } catch (error) {
     console.error('API 请求出错:', error)
     message.error('API 请求出错，请检查网络或联系管理员')
-    loading.value = false
   }
+  loading.value = false
 }
 
 // 首次进入图片管理页面，请求一次默认搜索的图片数据
@@ -361,7 +366,29 @@ const clearSearchParams = () => {
   searchParams.sortOrder = 'descend'
   // 清空后要通知父组件执行搜索
   fetchData()
-  message.success('搜索条件已清空')
+  message.success('搜索条件或匹配方式已重置')
+}
+
+/**
+ * 主色调搜索相似图片
+ * @param color
+ */
+const onColorChange = async (color: string) => {
+  loading.value = true
+  const res = await searchPictureByColorUsingPost({
+    picColor: color,
+    // @ts-ignore
+    spaceId: null,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    const data = res.data.data ?? []
+    dataList.value = data
+    total.value = data?.length
+    message.success('匹配主色调相似图片成功，至多匹配18张图片')
+  } else {
+    message.error('匹配失败，' + res.data.message)
+  }
+  loading.value = false
 }
 </script>
 

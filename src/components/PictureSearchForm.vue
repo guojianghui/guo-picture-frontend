@@ -26,7 +26,7 @@
             v-model:value="searchParams.category"
             placeholder="可自定义输入"
             :options="categoryOptions"
-            style="min-width: 121px"
+            style="min-width: 170px"
             allow-clear
             @change="doSearch"
           />
@@ -37,7 +37,7 @@
             mode="tags"
             placeholder="可自定义输入"
             :options="tagOptions"
-            style="min-width: 211px"
+            style="min-width: 170px;max-width: 267px"
             allow-clear
             @change="doSearch"
           />
@@ -47,7 +47,7 @@
             v-model:value="searchParams.picFormat"
             placeholder="选择图片格式"
             :options="formatOptions"
-            style="min-width: 181px"
+            style="min-width: 170px"
             allow-clear
             @change="doSearch"
           />
@@ -134,7 +134,7 @@
         <a-form-item>
           <a-space>
             <a-button :icon="h(ClearOutlined)" type="primary" @click="clearSearchParams">
-              重置搜索
+              重置搜索或匹配
             </a-button>
           </a-space>
         </a-form-item>
@@ -147,7 +147,6 @@ import { h, onMounted, reactive, ref } from 'vue'
 import {
   listPictureFormatUsingGet,
   listPictureTagCategoryUsingGet,
-  listPictureVoByPageUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { PIC_REVIEW_STATUS_OPTIONS } from '../constants/picture.ts'
@@ -275,7 +274,7 @@ const clearSearchParams = () => {
   dateRange.value = []
   // 清空后要通知父组件执行搜索
   props.onSearch?.(searchParams)
-  message.success('搜索条件已清空')
+  message.success('搜索条件或匹配方式已重置')
 }
 </script>
 
@@ -290,11 +289,6 @@ const clearSearchParams = () => {
 }
 
 .secondSearchForm {
-  display: flex;
-  margin: auto;
-}
-
-.colorSearchForm {
   display: flex;
   margin: auto;
 }

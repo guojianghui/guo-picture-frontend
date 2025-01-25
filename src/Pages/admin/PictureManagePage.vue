@@ -11,56 +11,58 @@
     </a-flex>
     <div style="margin-bottom: 12px" />
     <!-- 图片搜索表单 -->
-    <a-form layout="inline" :model="searchParams">
-      <a-form-item label="图片Id" class="pictureId">
-        <a-input
-          v-model:value="searchParams.id"
-          placeholder="精确搜索"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="关键词">
-        <a-input
-          v-model:value="searchParams.searchText"
-          placeholder="模糊搜索图片名、简介、分类、标签"
-          style="min-width: 265px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="分类">
-        <a-auto-complete
-          v-model:value="searchParams.category"
-          placeholder="可自定义输入搜索分类"
-          :options="categoryOptions"
-          style="min-width: 180px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="标签">
-        <a-select
-          v-model:value="searchParams.tags"
-          mode="tags"
-          placeholder="可自定义输入搜索标签"
-          :options="tagOptions"
-          style="min-width: 180px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="审核状态">
-        <a-select
-          v-model:value="searchParams.reviewStatus"
-          placeholder="选择审核状态"
-          :options="PIC_REVIEW_STATUS_OPTIONS"
-          allow-clear
-          style="min-width: 125px"
-          @change="doSearch"
-        />
-      </a-form-item>
-    </a-form>
+    <div style="display: flex; margin: auto; align-items: center; justify-content: center;">
+      <a-form layout="inline" :model="searchParams">
+        <a-form-item label="图片Id" class="pictureId">
+          <a-input
+            v-model:value="searchParams.id"
+            placeholder="精确搜索"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="关键词">
+          <a-input
+            v-model:value="searchParams.searchText"
+            placeholder="模糊搜索图片名、简介、分类、标签"
+            style="min-width: 265px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="分类">
+          <a-auto-complete
+            v-model:value="searchParams.category"
+            placeholder="可自定义输入搜索分类"
+            :options="categoryOptions"
+            style="min-width: 180px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="标签">
+          <a-select
+            v-model:value="searchParams.tags"
+            mode="tags"
+            placeholder="可自定义输入搜索标签"
+            :options="tagOptions"
+            style="min-width: 180px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="审核状态">
+          <a-select
+            v-model:value="searchParams.reviewStatus"
+            placeholder="选择审核状态"
+            :options="PIC_REVIEW_STATUS_OPTIONS"
+            allow-clear
+            style="min-width: 125px"
+            @change="doSearch"
+          />
+        </a-form-item>
+      </a-form>
+    </div>
     <div style="margin-bottom: 16px" />
     <!-- 图片数据表单 -->
     <a-table
@@ -391,7 +393,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.pictureId {
-  margin-left: 165px;
+.searchForm {
 }
 </style>

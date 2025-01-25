@@ -68,7 +68,6 @@ const handleUpload = async () => {
       message.error('图片上传失败，' + res.data.message)
     }
   } catch (error) {
-    console.error('图片上传失败', error)
     // @ts-ignore
     message.error('图片上传失败，' + error.message)
   }

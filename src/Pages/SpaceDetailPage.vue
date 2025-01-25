@@ -5,7 +5,7 @@
       <h2>{{ space.spaceName }}（个人云）</h2>
       <a-space size="middle">
         <!-- 主色调搜索 -->
-        <a-form-item label="主色调搜索" style="margin-top: 23px">
+        <a-form-item label="主色调相似匹配" style="margin-top: 23px">
           <color-picker format="hex" @pureColorChange="onColorChange" />
         </a-form-item>
         <a-button
@@ -150,7 +150,7 @@ const fetchData = async () => {
     dataList.value = res.data.data.records ?? []
     total.value = res.data.data.total ?? 0
   } else {
-    message.error('获取图片数据失败' + res.data.message)
+    message.error('获取图片数据失败，' + res.data.message)
   }
   loading.value = false
 }
@@ -193,15 +193,16 @@ const onColorChange = async (color: string) => {
   loading.value = true
   const res = await searchPictureByColorUsingPost({
     picColor: color,
+    // @ts-ignore
     spaceId: props.id,
   })
   if (res.data.code === 0 && res.data.data) {
     const data = res.data.data ?? []
     dataList.value = data
     total.value = data.length
-    message.success('相似主色调图片搜索成功')
+    message.success('匹配主色调相似图片成功，至多匹配18张图片')
   } else {
-    message.error('搜索失败' + res.data.message)
+    message.error('匹配失败，' + res.data.message)
   }
   loading.value = false
 }
