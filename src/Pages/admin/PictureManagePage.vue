@@ -2,20 +2,17 @@
   <div id="pictureManagePage">
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">图片管理</h2>
-      <a-space>
+      <a-space style="margin-right: 100px">
         <!-- 主色调搜索 -->
-        <a-form-item label="主色调相似匹配" style="margin-top: 3px">
+        <a-form-item label="主色调相似匹配" style="margin-top: 23px">
           <color-picker format="hex" @pureColorChange="onColorChange" />
         </a-form-item>
-      </a-space>
-      <a-space style="margin-right: 100px">
         <a-button type="primary" href="/add_picture" :icon="h(FileAddOutlined)">创建图片</a-button>
         <a-button type="primary" href="/add_picture/batch" :icon="h(FolderAddOutlined)">
           批量创建
         </a-button>
       </a-space>
     </a-flex>
-    <div style="margin-bottom: 12px" />
     <!-- 图片搜索表单 -->
     <div style="display: flex; margin: auto; align-items: center; justify-content: center">
       <a-form layout="inline" :model="searchParams">
@@ -74,14 +71,14 @@
         </a-form-item>
       </a-form>
     </div>
-    <div style="margin-bottom: 16px" />
+    <div style="margin-bottom: 18px" />
     <!-- 图片数据表单 -->
     <a-table
       :columns="columns"
       :data-source="dataList"
       :pagination="pagination"
       @change="doTableChange"
-      :scroll="{ x: 1300, y: 460 }"
+      :scroll="{ x: 1300, y: 447 }"
       :loading="loading"
     >
       <template #bodyCell="{ column, record }">
