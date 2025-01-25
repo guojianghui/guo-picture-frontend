@@ -2,17 +2,17 @@
   <div id="pictureDetailPage">
     <a-row :gutter="[16, 16]">
       <!-- 图片预览 -->
-      <a-col :sm="24" :md="16">
+      <a-col :sm="24" :md="md">
         <a-card title="点击图片预览">
           <a-image
-            :al="picture.name"
+            :alt="picture.name"
             :src="picture.url"
             style="max-height: 560px; object-fit: contain"
           />
         </a-card>
       </a-col>
       <!-- 图片信息区域 -->
-      <a-col :sm="24" :md="8">
+      <a-col :sm="24" :md="24 - md">
         <a-card title="图片信息">
           <a-descriptions :column="1">
             <a-descriptions-item label="分享者">
@@ -50,9 +50,6 @@
             <a-descriptions-item label="大小">
               {{ formatSize(picture.picSize) }}
             </a-descriptions-item>
-            <a-descriptions-item label="创建时间">
-              {{ dayjs(picture.createTime).format('YYYY-MM-DD HH:mm:ss') }}
-            </a-descriptions-item>
             <a-descriptions-item label="主色调">
               <a-space>
                 {{ toHexColor(picture.picColor) ?? '-' }}
@@ -65,6 +62,9 @@
                   }"
                 />
               </a-space>
+            </a-descriptions-item>
+            <a-descriptions-item label="创建时间">
+              {{ dayjs(picture.createTime).format('YYYY-MM-DD HH:mm:ss') }}
             </a-descriptions-item>
           </a-descriptions>
           <!-- 图片操作 -->
@@ -172,6 +172,8 @@ const picture = ref<API.PictureVO>({})
 
 const pictureForReview = ref<API.Picture>({})
 
+const md = ref<number>(18)
+
 /**
  * 校验当前用户是否有权编辑或删除当前图片
  */
@@ -223,6 +225,7 @@ const fetchPictureDetail = async () => {
     if (res.data.code === 0 && res.data.data) {
       picture.value = res.data.data
       getPictureById(picture.value.id)
+      changeMd()
     } else {
       message.error('抱歉，' + res.data.message)
     }
@@ -230,11 +233,6 @@ const fetchPictureDetail = async () => {
     message.error('获取图片详情失败，' + e.message)
   }
 }
-
-// 首次进入图片详情页，加载数据
-onMounted(() => {
-  fetchPictureDetail()
-})
 
 // 下载原图
 const downloadOrigin = () => {
@@ -318,11 +316,22 @@ const cancelDelete = (e: MouseEvent) => {
   message.success('取消删除')
 }
 
-// 如果要上传图到个人云，获取空间Id，并用计算属性包裹
-const standardColor = computed(() => {
-  return toHexColor(picture.value.picColor)
-})
+const changeMd = () => {
+  const loginUser = loginUserStore.loginUser
+  if (loginUser.userRole === 'admin') {
+    md.value = 18
+  } else if (loginUser.userRole !== 'admin' && loginUser.id === picture.value.userId) {
+    md.value = 15
+  } else {
+    md.value = 18
+  }
+}
 
+// 首次进入图片详情页，加载数据，改变两侧长度
+onMounted(() => {
+  // changeMd()函数 执行在 fetchPictureDetail()函数内，保证 picture一定正确或者
+  fetchPictureDetail()
+})
 </script>
 
 <style scoped>
