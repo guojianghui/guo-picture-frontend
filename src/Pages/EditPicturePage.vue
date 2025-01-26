@@ -9,6 +9,17 @@
     </a-typography-paragraph>
     <!-- 图片上传组件 -->
     <PictureUpload :picture="picture" :spaceId="spaceId" :on-success="onSuccess" />
+    <!-- 图片裁剪按钮区域 -->
+    <div v-if="picture" class="crop-bar">
+      <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+    </div>
+    <ImageCropper
+      ref="imageCropperRef"
+      :imageUrl="picture?.url"
+      :picture="picture"
+      :spaceId="spaceId"
+      :onSuccess="onCropSuccess"
+    />
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -52,6 +63,7 @@
           <a-button
             :icon="h(FileSyncOutlined)"
             type="primary"
+            :loading="loading"
             html-type="submit"
             style="width: 100%"
           >
@@ -71,9 +83,11 @@ import {
   getPictureVoByIdUsingGet,
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
-import { CloseOutlined, FileSyncOutlined } from '@ant-design/icons-vue'
+import { CloseOutlined, FileSyncOutlined, ScissorOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
+import ImageCropper from '@/components/ImageCropper.vue'
+import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -95,11 +109,27 @@ const onSuccess = (newPicture: API.PictureVO) => {
 
 const router = useRouter()
 
+const loginUserStore = useLoginUserStore()
+const loginUser = loginUserStore.loginUser
+
+const loading = ref(false)
+
 /**
- * 提交表单上传图片
+ * 提交表单编辑图片
  * @param values
  */
 const handleSubmit = async (values: any) => {
+  loading.value = true
+  if (!loginUser) {
+    message.error('请先登录')
+    loading.value = false
+    return
+  }
+  if (loginUser?.id !== picture.value?.userId) {
+    message.error('无权编辑图片')
+    loading.value = false
+    return
+  }
   const pictureId = picture.value?.id
   if (!pictureId) {
     return
@@ -116,6 +146,7 @@ const handleSubmit = async (values: any) => {
   } else {
     message.error('修改失败，' + res.data.message)
   }
+  loading.value = false
 }
 
 /**
@@ -226,11 +257,28 @@ const getOldPicture = async () => {
 onMounted(() => {
   getOldPicture()
 })
+
+// 图片裁剪器引用
+const imageCropperRef = ref()
+// 裁切图片函数
+const doCropPicture = () => {
+  // 打开裁切弹窗
+  imageCropperRef.value?.openModal()
+}
+// 裁剪成功事件
+const onCropSuccess = (newPicture: API.PictureVO) => {
+  picture.value = newPicture
+}
 </script>
 
 <style scoped>
 #editPicturePage {
   max-width: 580px;
   margin: 0 auto;
+}
+
+#editPicturePage .crop-bar {
+  text-align: center;
+  margin-top: 3px;
 }
 </style>

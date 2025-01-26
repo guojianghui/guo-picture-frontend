@@ -21,6 +21,17 @@
         <AddPictureBatchPage />
       </a-tab-pane>
     </a-tabs>
+    <!-- 图片裁剪按钮区域 -->
+    <div v-if="picture" class="crop-bar">
+      <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+    </div>
+    <ImageCropper
+      ref="imageCropperRef"
+      :imageUrl="picture?.url"
+      :picture="picture"
+      :spaceId="null"
+      :onSuccess="onCropSuccess"
+    />
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -67,7 +78,13 @@
           >
             取消创建
           </a-button>
-          <a-button type="primary" html-type="submit" block :icon="h(CloudUploadOutlined)">
+          <a-button
+            type="primary"
+            :loading="loading"
+            html-type="submit"
+            block
+            :icon="h(CloudUploadOutlined)"
+          >
             创建至公共图库
           </a-button>
         </a-flex>
@@ -89,7 +106,8 @@ import { message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
-import { CloudUploadOutlined, CloseOutlined } from '@ant-design/icons-vue'
+import { CloudUploadOutlined, CloseOutlined, ScissorOutlined } from '@ant-design/icons-vue'
+import ImageCropper from '@/components/ImageCropper.vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -100,6 +118,8 @@ const uploadType = ref<'file' | 'url'>('file')
 
 const loginUserStore = useLoginUserStore()
 const loginUser = loginUserStore.loginUser
+
+const loading = ref(false)
 
 /**
  * 图片上传成功，回显图片和图片名称
@@ -117,6 +137,7 @@ const router = useRouter()
  * @param values
  */
 const handleSubmit = async (values: any) => {
+  loading.value = true
   const pictureId = picture.value?.id
   if (!pictureId) {
     return
@@ -134,6 +155,7 @@ const handleSubmit = async (values: any) => {
   } else {
     message.error('创建失败，' + res.data.message)
   }
+  loading.value = false
 }
 
 // 监听图片名长度，超过18个字符给出警告
@@ -220,11 +242,28 @@ const getTagCategoryOptions = async () => {
 onMounted(() => {
   getTagCategoryOptions()
 })
+
+// 图片裁剪器引用
+const imageCropperRef = ref()
+// 裁切图片函数
+const doCropPicture = () => {
+  // 打开裁切弹窗
+  imageCropperRef.value?.openModal()
+}
+// 裁剪成功事件
+const onCropSuccess = (newPicture: API.PictureVO) => {
+  picture.value = newPicture
+}
 </script>
 
 <style scoped>
 #addPicturePage {
   max-width: 550px;
   margin: 0 auto;
+}
+
+#addPicturePage .crop-bar {
+  text-align: center;
+  margin-top: 3px;
 }
 </style>
