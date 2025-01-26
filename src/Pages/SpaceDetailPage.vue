@@ -236,7 +236,4 @@ const clearBatchForm = () => {
 }
 </script>
 
-<style scoped>
-#spaceDetailPage {
-}
-</style>
+<style scoped></style>
