@@ -159,6 +159,7 @@ const route = useRoute()
 // 定义搜索表单组件接受的属性
 interface Props {
   onSearch?: (searchParams: API.PictureQueryRequest) => void
+  onClearBatchEditForm?: () => void
 }
 
 const props = defineProps<Props>()
@@ -277,6 +278,8 @@ const clearSearchParams = () => {
   dateRange.value = []
   // 清空后要通知父组件执行搜索
   props.onSearch?.(searchParams)
+  // 通知父组件清空批量编辑图片表单
+  props.onClearBatchEditForm?.()
   message.success('搜索条件或匹配方式已重置')
 }
 </script>

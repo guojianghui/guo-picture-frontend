@@ -14,7 +14,8 @@
           :icon="h(CloudUploadOutlined)"
           >上传新图片
         </a-button>
-        <a-button type="primary" :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)"
+        <a-button @click="doBatchEdit" :icon="h(EditOutlined)">批量编辑图片</a-button>
+        <a-button :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)"
           >编辑云信息
         </a-button>
         <a-popover trigger="hover" placement="top" :color="'black'">
@@ -45,7 +46,7 @@
       </a-space>
     </a-flex>
     <!-- 图片搜索表单 -->
-    <picture-search-form :onSearch="doSearch" />
+    <picture-search-form :onSearch="doSearch" :onClearBatchEditForm="clearBatchForm" />
     <div style="margin-bottom: 27px" />
     <!-- 图片列表 -->
     <picture-list
@@ -65,6 +66,12 @@
       :show-total="showTotal"
       @change="onPageChange"
     />
+    <BatchEditPictureModal
+      ref="batchEditPictureModalRef"
+      :spaceId="space.id as number"
+      :pictureList="dataList"
+      :onSuccess="batchEdit"
+    />
   </div>
 </template>
 
@@ -83,12 +90,13 @@ import { formatSize, formatSizeNoDecimalFraction } from '@/utils'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
 import { ColorPicker } from 'vue3-colorpicker'
 import 'vue3-colorpicker/style.css'
+import BatchEditPictureModal from '@/components/BatchEditPictureModal.vue'
 
 const props = defineProps<{
   id: string | number
 }>()
 
-const space = ref<API.SpaceVO>({})
+const space = ref<API.SpaceVO>({ id: 0 })
 
 /**
  * 跳转后，根据id获取空间详情数据
@@ -206,10 +214,29 @@ const onColorChange = async (color: string) => {
   }
   loading.value = false
 }
+
+// 批量编辑当前页面图片
+const batchEditPictureModalRef = ref()
+// 批量编辑图片成功
+const batchEdit = () => {
+  // 父组件刷新数据
+  fetchData()
+}
+// 打开批量编辑弹窗
+const doBatchEdit = () => {
+  if (batchEditPictureModalRef.value) {
+    batchEditPictureModalRef.value.openModal()
+  }
+}
+// 清空批量编辑表单输入
+const clearBatchForm = () => {
+  if (batchEditPictureModalRef.value) {
+    batchEditPictureModalRef.value.clearForm()
+  }
+}
 </script>
 
 <style scoped>
 #spaceDetailPage {
-
 }
 </style>

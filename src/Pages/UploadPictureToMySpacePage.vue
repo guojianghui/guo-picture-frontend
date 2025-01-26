@@ -69,7 +69,7 @@
             取消创建
           </a-button>
           <a-button type="text" html-type="submit" block :icon="h(CloudUploadOutlined)">
-            创建图片
+            保存至个人云
           </a-button>
         </a-flex>
       </a-form-item>

@@ -36,82 +36,109 @@
             <template v-if="spaceId" #actions>
               <!-- 图片快捷操作 -->
               <!-- 下载原图 -->
-              <a-space
+              <a-button
+                size="large"
+                type="text"
+                title="下载原图"
+                :style="{ color: '#5897FB' }"
                 @click="(down) => downloadOrigin(picture, down)"
                 v-if="picture.originView === 1"
               >
-                <a-button size="small" type="text" :style="{ color: '#1677FF' }">
-                  下载
-                  <template #icon>
-                    <DownloadOutlined />
-                  </template>
-                </a-button>
-              </a-space>
+                <template #icon>
+                  <DownloadOutlined />
+                </template>
+              </a-button>
               <!-- 下载压缩 -->
-              <a-space
+              <a-button
+                size="large"
+                type="text"
+                title="下载高清压缩图"
+                :style="{ color: '#5897FB' }"
                 @click="(down) => downloadCompressed(picture, down)"
                 v-if="picture.originView === 0"
               >
-                <a-button size="small" type="text" :style="{ color: '#1677FF' }">
-                  下载
-                  <template #icon>
-                    <DownloadOutlined />
-                  </template>
-                </a-button>
-              </a-space>
+                <template #icon>
+                  <DownloadOutlined />
+                </template>
+              </a-button>
               <!-- 下载缩略图 -->
-              <a-space
+              <a-button
+                size="large"
+                type="text"
+                title="原图、高清压缩图丢失，点击下载缩略图"
+                :style="{ color: '#5897FB' }"
                 @click="(down) => downloadThumbnail(picture, down)"
                 v-if="picture.originView !== 1 && picture.originView !== 0"
               >
-                <a-button size="small" type="text">
-                  缩略图
-                  <template #icon>
-                    <CompressOutlined />
-                  </template>
-                </a-button>
-              </a-space>
+                <template #icon>
+                  <CompressOutlined />
+                </template>
+              </a-button>
+              <!-- 分享图片 -->
+              <a-button
+                size="large"
+                :icon="h(ShareAltOutlined)"
+                type="text"
+                title="分享这张图片给小伙伴们"
+                :style="{ color: '#5897FB' }"
+                @click="(share) => doShare(picture, share)"
+              >
+              </a-button>
               <!-- 编辑图片 -->
-              <a-space @click="(edit) => doEdit(picture, edit)">
-                <a-button size="small" :icon="h(EditOutlined)" type="text"> 编辑</a-button>
-              </a-space>
+              <a-button
+                size="large"
+                :icon="h(EditOutlined)"
+                type="text"
+                title="编辑图片信息"
+                @click="(edit) => doEdit(picture, edit)"
+              />
               <!-- 删除图片 -->
               <a-popconfirm
                 title="确定删除该图片吗？"
                 ok-text="确认"
                 cancel-text="取消"
-                @confirm="doDelete"
+                @confirm="() => doDelete(picture)"
                 @cancel="cancelDelete"
               >
-                <a href="#">
-                  <a-space @click="(ed) => doDelete(picture, ed)">
-                    <a-button size="small" :icon="h(DeleteOutlined)" danger type="text">
-                      删除
-                    </a-button>
-                  </a-space>
-                </a>
+                <a-button
+                  size="large"
+                  :icon="h(DeleteOutlined)"
+                  danger
+                  style="opacity: 85%"
+                  type="text"
+                  title="从个人云删除图片"
+                  @click="
+                    (e) => {
+                      e.stopPropagation()
+                      e.preventDefault()
+                    }
+                  "
+                />
               </a-popconfirm>
             </template>
           </a-card>
         </a-list-item>
       </template>
     </a-list>
+    <ShareModal ref="shareModalRef" :link="shareLink" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import {
   CompressOutlined,
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
+  ShareAltOutlined,
 } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { deletePictureUsingPost } from '@/api/pictureController.ts'
 import { downloadImage } from '@/utils'
+import ShareModal from '@/components/ShareModal.vue'
 
 interface Props {
   dataList?: API.PictureVO[]
@@ -122,6 +149,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   dataList: () => [],
+  // @ts-ignore
   spaceId: null,
   loading: false,
 })
@@ -143,28 +171,41 @@ const doClickPictureCard = (picture: API.PictureVO) => {
 }
 
 // 下载原图
-const downloadOrigin = (picture: API.PictureVO, down) => {
+const downloadOrigin = (picture: API.PictureVO, down: Event) => {
   // 阻止冒泡
   down.stopPropagation()
   downloadImage(picture.originUrl)
 }
 
 // 下载压缩图
-const downloadCompressed = (picture: API.PictureVO, down) => {
+const downloadCompressed = (picture: API.PictureVO, down: Event) => {
   // 阻止冒泡
   down.stopPropagation()
   downloadImage(picture.url)
 }
 
 // 下载缩略图
-const downloadThumbnail = (picture: API.PictureVO, down) => {
+const downloadThumbnail = (picture: API.PictureVO, down: Event) => {
   // 阻止冒泡
   down.stopPropagation()
   downloadImage(picture.thumbnailUrl)
 }
 
+// 分享弹窗引用
+const shareModalRef = ref()
+// 分享链接
+const shareLink = ref<string>()
+// 分享
+const doShare = (picture: API.PictureVO, e: Event) => {
+  e.stopPropagation()
+  shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.id}`
+  if (shareModalRef.value) {
+    shareModalRef.value.openModal()
+  }
+}
+
 // 编辑图片
-const doEdit = (picture: API.PictureVO, edit) => {
+const doEdit = (picture: API.PictureVO, edit: Event) => {
   // 阻止冒泡
   edit.stopPropagation()
   // 跳转时要携带所属空间Id，否则编辑图片后找不到所属空间
@@ -181,9 +222,9 @@ const doEdit = (picture: API.PictureVO, edit) => {
  * 删除图片
  * @param picture
  */
-const doDelete = async (picture: API.PictureVO, ed) => {
-  // 阻止冒泡
-  ed.stopPropagation()
+const doDelete = async (picture: API.PictureVO) => {
+  // 在点击删除按钮时已经阻止冒泡
+  // 这里是确认删除。不需要再阻止冒泡了
   // 前端校验一下id是否有效
   const id = picture.id
   if (!id) {

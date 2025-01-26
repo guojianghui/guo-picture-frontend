@@ -167,7 +167,6 @@ import {
   doPictureReviewUsingPost,
   listPictureByPageUsingPost,
   listPictureTagCategoryUsingGet,
-  searchPictureByColorUsingPost,
   searchPictureForAdminByColorUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'

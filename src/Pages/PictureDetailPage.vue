@@ -69,36 +69,69 @@
           </a-descriptions>
           <!-- 图片操作 -->
           <a-space wrap>
-            <a-button type="primary" @click="downloadOrigin" v-if="picture.originView === 1">
+            <a-button
+              type="primary"
+              title="下载原图"
+              @click="downloadOrigin"
+              v-if="picture.originView === 1"
+            >
               下载
               <template #icon>
                 <DownloadOutlined />
               </template>
             </a-button>
-            <a-button type="primary" @click="downloadCompressed" v-if="picture.originView === 0">
+            <a-button
+              type="primary"
+              title="下载高清压缩图"
+              @click="downloadCompressed"
+              v-if="picture.originView === 0"
+            >
               下载
               <template #icon>
                 <DownloadOutlined />
               </template>
             </a-button>
-            <a-button type="primary" @click="downloadThumbnail">
-              缩略图
+            <a-button
+              type="primary"
+              title="下载缩略图"
+              @click="downloadThumbnail"
+              v-if="buttonShow"
+            >
+              缩略
               <template #icon>
                 <CompressOutlined />
               </template>
             </a-button>
-            <a-button type="primary" @click="toSearchPicturePage">
-              相似图
+            <a-button
+              type="primary"
+              title="抓取相似图片"
+              @click="toSearchPicturePage"
+              v-if="buttonShow"
+            >
+              相似
               <template #icon>
                 <SearchOutlined />
               </template>
             </a-button>
-            <a-button v-if="canEdit" :icon="h(EditOutlined)" type="primary" @click="doEdit">
+            <a-button type="primary" title="分享这张图片给小伙伴们" @click="doShare" v-if="buttonShow">
+              分享
+              <template #icon>
+                <ShareAltOutlined />
+              </template>
+            </a-button>
+            <a-button
+              v-if="canEdit"
+              title="编辑图片信息"
+              :icon="h(EditOutlined)"
+              type="primary"
+              @click="doEdit"
+            >
               编辑
             </a-button>
             <a-button
               v-if="canReview && pictureForReview.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT"
               :icon="h(CloseOutlined)"
+              title="打回该图片，不通过审核"
               link
               danger
               @click="handleReview(picture, PIC_REVIEW_STATUS_ENUM.REJECT)"
@@ -108,6 +141,7 @@
             <a-button
               v-if="canReview && pictureForReview.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS"
               :icon="h(CheckOutlined)"
+              title="过审该图片"
               link
               @click="handleReview(picture, PIC_REVIEW_STATUS_ENUM.PASS)"
             >
@@ -121,7 +155,13 @@
               @cancel="cancelDelete"
             >
               <a href="#">
-                <a-button v-if="canEdit" :icon="h(DeleteOutlined)" danger type="primary">
+                <a-button
+                  v-if="canEdit"
+                  title="删除图片"
+                  :icon="h(DeleteOutlined)"
+                  danger
+                  type="primary"
+                >
                   删除
                 </a-button>
               </a>
@@ -130,6 +170,7 @@
         </a-card>
       </a-col>
     </a-row>
+    <ShareModal ref="shareModalRef" :link="shareLink" />
   </div>
 </template>
 
@@ -151,12 +192,14 @@ import {
   CloseOutlined,
   CompressOutlined,
   SearchOutlined,
+  ShareAltOutlined,
 } from '@ant-design/icons-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import { useRouter } from 'vue-router'
 import { PIC_REVIEW_STATUS_ENUM } from '@/constants/picture.ts'
 import dayjs from 'dayjs'
 import { toHexColor } from '@/utils/HexColor.ts'
+import ShareModal from '@/components/ShareModal.vue'
 
 interface Props {
   id: string | number
@@ -180,11 +223,15 @@ const md = ref<number>(18)
 const canEdit = computed(() => {
   // 未登录不能编辑
   if (!loginUser.id) {
-    return
+    return false
   }
   // 仅图片创建人或者管理员可以编辑图片
   const pictureUser = picture.value.user || {}
-  return loginUser.id === pictureUser.id || loginUser.userRole === 'admin'
+  // 如果图片位于个人云，即使是管理员也不展示编辑按钮
+  return (
+    (loginUser.id === pictureUser.id || loginUser.userRole === 'admin') &&
+    picture.value.spaceId === null
+  )
 })
 
 /**
@@ -195,10 +242,19 @@ const canReview = computed(() => {
   const loginUser = loginUserStore.loginUser
   // 未登录不能审核
   if (!loginUser.id) {
-    return
+    return false
   }
   // 仅管理员可以审核图片
-  return loginUser.userRole === 'admin'
+  // 位于个人云的图片不需要审核
+  return loginUser.userRole === 'admin' && picture.value.spaceId === null
+})
+
+const buttonShow = computed(() => {
+  if (picture.value.spaceId !== null) {
+    return loginUser.id === picture.value.userId
+  } else {
+    return true
+  }
 })
 
 /**
@@ -236,27 +292,75 @@ const fetchPictureDetail = async () => {
 
 // 下载原图
 const downloadOrigin = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限下载图片')
+      return
+    }
+  }
   downloadImage(picture.value.originUrl)
 }
 
 // 下载压缩图
 const downloadCompressed = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限下载图片')
+      return
+    }
+  }
   downloadImage(picture.value.url)
 }
 
 // 下载缩略图
 const downloadThumbnail = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限下载图片')
+      return
+    }
+  }
   downloadImage(picture.value.thumbnailUrl)
 }
 
 // 搜索相似图
 const toSearchPicturePage = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限进行识图操作')
+      return
+    }
+  }
   // 携带参数跳转识图页面
   window.open(`/search_picture?pictureId=${picture.value.id}`)
 }
 
+// 分享弹窗引用
+const shareModalRef = ref()
+// 分享链接
+const shareLink = ref<string>()
+// 分享
+const doShare = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限分享图片')
+      return
+    }
+  }
+  shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.value.id}`
+  if (shareModalRef.value) {
+    shareModalRef.value.openModal()
+  }
+}
+
 // 编辑图片
 const doEdit = () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限编辑图片信息')
+      return
+    }
+  }
   router.push({
     path: '/edit_picture',
     query: {
@@ -268,6 +372,12 @@ const doEdit = () => {
 
 // 删除图片
 const doDelete = async () => {
+  if (picture.value.spaceId !== null) {
+    if (loginUser.id !== picture.value.userId) {
+      message.error('无权限删除图片')
+      return
+    }
+  }
   const id = props.id
   if (!id) {
     message.error('删除失败，该图片已不存在')
@@ -295,6 +405,10 @@ const doDelete = async () => {
  * @param reviewStatus
  */
 const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
+  if (picture.value.spaceId !== null) {
+    message.error('审核操作无效')
+    return
+  }
   const reviewMessage =
     reviewStatus === PIC_REVIEW_STATUS_ENUM.PASS ? '管理员操作通过' : '管理员操作拒绝'
   // @ts-ignore
@@ -319,11 +433,11 @@ const cancelDelete = (e: MouseEvent) => {
 const changeMd = () => {
   const loginUser = loginUserStore.loginUser
   if (loginUser.userRole === 'admin') {
-    md.value = 18
+    md.value = 17
   } else if (loginUser.userRole !== 'admin' && loginUser.id === picture.value.userId) {
-    md.value = 15
-  } else {
     md.value = 18
+  } else {
+    md.value = 17
   }
 }
 

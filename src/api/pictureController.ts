@@ -32,6 +32,21 @@ export async function editPictureUsingPost(
   })
 }
 
+/** editPictureByBatch POST /api/picture/edit/batch */
+export async function editPictureByBatchUsingPost(
+  body: API.PictureEditByBatchRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean_>('/api/picture/edit/batch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** listPictureFormat GET /api/picture/format */
 export async function listPictureFormatUsingGet(options?: { [key: string]: any }) {
   return request<API.BaseResponsePictureFormatVO_>('/api/picture/format', {

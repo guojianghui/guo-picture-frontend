@@ -86,7 +86,7 @@ import {
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
 import { CloudUploadOutlined, CloseOutlined } from '@ant-design/icons-vue'
@@ -101,7 +101,6 @@ const uploadType = ref<'file' | 'url'>('file')
 const loginUserStore = useLoginUserStore()
 const loginUser = loginUserStore.loginUser
 
-const route = useRoute()
 /**
  * 图片上传成功，回显图片和图片名称
  * @param newPicture
