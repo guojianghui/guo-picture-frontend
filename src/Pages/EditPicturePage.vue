@@ -9,17 +9,31 @@
     </a-typography-paragraph>
     <!-- 图片上传组件 -->
     <PictureUpload :picture="picture" :spaceId="spaceId" :on-success="onSuccess" />
-    <!-- 图片裁剪按钮区域 -->
+    <!-- 图片裁剪、AI扩图 两个按钮区域 -->
     <div v-if="picture" class="crop-bar">
-      <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+      <a-space size="large">
+        <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+        <a-button
+
+          :icon="h(ExpandOutlined)"
+          @click="doExpandOutPicture"
+          >AI 扩图
+        </a-button>
+      </a-space>
+      <ImageCropper
+        ref="imageCropperRef"
+        :imageUrl="picture?.url"
+        :picture="picture"
+        :spaceId="picture?.spaceId"
+        :onSuccess="onCropSuccess"
+      />
+      <ImageOutPainting
+        ref="imageOutPaintingRef"
+        :picture="picture"
+        :spaceId="picture?.spaceId"
+        :onSuccess="onOutPaintingSuccess"
+      />
     </div>
-    <ImageCropper
-      ref="imageCropperRef"
-      :imageUrl="picture?.url"
-      :picture="picture"
-      :spaceId="spaceId"
-      :onSuccess="onCropSuccess"
-    />
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -83,11 +97,17 @@ import {
   getPictureVoByIdUsingGet,
   listPictureTagCategoryUsingGet,
 } from '@/api/pictureController.ts'
-import { CloseOutlined, FileSyncOutlined, ScissorOutlined } from '@ant-design/icons-vue'
+import {
+  CloseOutlined,
+  ExpandOutlined,
+  FileSyncOutlined,
+  ScissorOutlined,
+} from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import ImageCropper from '@/components/ImageCropper.vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import ImageOutPainting from '@/components/ImageOutPainting.vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -267,6 +287,17 @@ const doCropPicture = () => {
 }
 // 裁剪成功事件
 const onCropSuccess = (newPicture: API.PictureVO) => {
+  picture.value = newPicture
+}
+
+// 扩图器引用
+const imageOutPaintingRef = ref()
+// AI 扩图函数
+const doExpandOutPicture = () => {
+  imageOutPaintingRef.value?.openModal()
+}
+// 扩图成功且上传成功事件
+const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   picture.value = newPicture
 }
 </script>

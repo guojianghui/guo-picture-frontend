@@ -113,7 +113,12 @@
                 <SearchOutlined />
               </template>
             </a-button>
-            <a-button type="primary" title="分享这张图片给小伙伴们" @click="doShare" v-if="buttonShow">
+            <a-button
+              type="primary"
+              title="分享这张图片给小伙伴"
+              @click="doShare"
+              v-if="buttonShow"
+            >
               分享
               <template #icon>
                 <ShareAltOutlined />
@@ -225,13 +230,13 @@ const canEdit = computed(() => {
   if (!loginUser.id) {
     return false
   }
-  // 仅图片创建人或者管理员可以编辑图片
-  const pictureUser = picture.value.user || {}
-  // 如果图片位于个人云，即使是管理员也不展示编辑按钮
-  return (
-    (loginUser.id === pictureUser.id || loginUser.userRole === 'admin') &&
-    picture.value.spaceId === null
-  )
+  // 图片位于公共图库，仅图片创建人或者管理员可以编辑图片
+  // 如果图片位于个人云，只有空间管理者可以编辑
+  if (picture.value.spaceId === null) {
+    return loginUser.id === picture.value?.userId || loginUser.userRole === 'admin'
+  } else {
+    return loginUser.id === picture.value?.userId
+  }
 })
 
 /**
@@ -246,14 +251,18 @@ const canReview = computed(() => {
   }
   // 仅管理员可以审核图片
   // 位于个人云的图片不需要审核
-  return loginUser.userRole === 'admin' && picture.value.spaceId === null
+  if (picture.value.spaceId === null) {
+    return loginUser.userRole === 'admin'
+  } else {
+    return false
+  }
 })
 
 const buttonShow = computed(() => {
-  if (picture.value.spaceId !== null) {
-    return loginUser.id === picture.value.userId
-  } else {
+  if (picture.value.spaceId === null) {
     return true
+  } else {
+    return loginUser.id === picture.value?.userId
   }
 })
 
@@ -432,12 +441,22 @@ const cancelDelete = (e: MouseEvent) => {
 
 const changeMd = () => {
   const loginUser = loginUserStore.loginUser
-  if (loginUser.userRole === 'admin') {
-    md.value = 17
-  } else if (loginUser.userRole !== 'admin' && loginUser.id === picture.value.userId) {
-    md.value = 18
+  // 公共图库
+  if (picture.value.spaceId === null) {
+    if (loginUser.userRole === 'admin') {
+      md.value = 17
+    } else if (loginUser.id === picture.value?.userId){
+      md.value = 18
+    } else {
+      md.value = 17
+    }
   } else {
-    md.value = 17
+    // 私有空间
+    if (loginUser.id === picture.value?.userId) {
+      md.value = 18
+    } else {
+      md.value = 24
+    }
   }
 }
 

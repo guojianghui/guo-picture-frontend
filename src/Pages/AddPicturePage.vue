@@ -21,17 +21,36 @@
         <AddPictureBatchPage />
       </a-tab-pane>
     </a-tabs>
-    <!-- 图片裁剪按钮区域 -->
+    <!-- 图片裁剪、AI扩图 两个按钮区域 -->
     <div v-if="picture" class="crop-bar">
-      <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+      <a-space size="large">
+        <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
+        <a-button
+          v-if="
+            picture.picWidth >= 512 &&
+            picture.picWidth <= 4096 &&
+            picture.picHeight >= 512 &&
+            picture.picHeight <= 4096
+          "
+          :icon="h(ExpandOutlined)"
+          @click="doExpandOutPicture"
+          >AI 扩图
+        </a-button>
+      </a-space>
+      <ImageCropper
+        ref="imageCropperRef"
+        :imageUrl="picture?.url"
+        :picture="picture"
+        :spaceId="picture?.spaceId"
+        :onSuccess="onCropSuccess"
+      />
+      <ImageOutPainting
+        ref="imageOutPaintingRef"
+        :picture="picture"
+        :spaceId="picture?.spaceId"
+        :onSuccess="onOutPaintingSuccess"
+      />
     </div>
-    <ImageCropper
-      ref="imageCropperRef"
-      :imageUrl="picture?.url"
-      :picture="picture"
-      :spaceId="null"
-      :onSuccess="onCropSuccess"
-    />
     <!-- 图片信息表单 -->
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="图片名称" name="name">
@@ -106,8 +125,14 @@ import { message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import AddPictureBatchPage from '@/Pages/AddPictureBatchPage.vue'
-import { CloudUploadOutlined, CloseOutlined, ScissorOutlined } from '@ant-design/icons-vue'
+import {
+  CloudUploadOutlined,
+  CloseOutlined,
+  ScissorOutlined,
+  ExpandOutlined,
+} from '@ant-design/icons-vue'
 import ImageCropper from '@/components/ImageCropper.vue'
+import ImageOutPainting from '@/components/ImageOutPainting.vue'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -252,6 +277,17 @@ const doCropPicture = () => {
 }
 // 裁剪成功事件
 const onCropSuccess = (newPicture: API.PictureVO) => {
+  picture.value = newPicture
+}
+
+// 扩图器引用
+const imageOutPaintingRef = ref()
+// AI 扩图函数
+const doExpandOutPicture = () => {
+  imageOutPaintingRef.value?.openModal()
+}
+// 扩图成功且上传成功事件
+const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   picture.value = newPicture
 }
 </script>
