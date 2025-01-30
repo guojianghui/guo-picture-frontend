@@ -14,9 +14,18 @@
           :icon="h(CloudUploadOutlined)"
           >上传新图片
         </a-button>
-        <a-button @click="doBatchEdit" :icon="h(EditOutlined)">批量编辑图片</a-button>
-        <a-button :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)"
-          >编辑云信息
+        <a-button
+          :href="`/space_analyze?spaceId=${space.id}`"
+          type="primary"
+          ghost
+          :icon="h(BarChartOutlined)"
+          >空间分析
+        </a-button>
+        <a-button type="primary" ghost @click="doBatchEdit" :icon="h(EditOutlined)">
+          批量编辑图片
+        </a-button>
+        <a-button type="primary" ghost :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)">
+          编辑云信息
         </a-button>
         <a-popover trigger="hover" placement="top" :color="'black'">
           <template #content>
@@ -28,7 +37,7 @@
               已使用 {{ ((space.totalSize / space.maxSize) * 100).toFixed(4) }} % 的空间
             </div>
             <div :style="{ color: 'white' }">
-              已上传图片：{{ space.totalCount }} 张 / {{ space.maxCount }} 张
+              已上传图片：{{ total }} 张 / {{ space.maxCount }} 张
             </div>
             <div :style="{ color: 'white' }">
               可上传图片： {{ space.maxCount - space.totalCount }} 张
@@ -79,7 +88,7 @@
 import { onMounted, ref, h } from 'vue'
 import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 import { message } from 'ant-design-vue'
-import { EditOutlined, CloudUploadOutlined } from '@ant-design/icons-vue'
+import { EditOutlined, CloudUploadOutlined, BarChartOutlined } from '@ant-design/icons-vue'
 import { useRoute } from 'vue-router'
 import {
   listPictureVoByPageUsingPost,

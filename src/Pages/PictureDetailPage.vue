@@ -28,7 +28,7 @@
               {{ picture.introduction ?? '-' }}
             </a-descriptions-item>
             <a-descriptions-item label="分类">
-              {{ picture.category ?? '默认' }}
+              {{ picture.category ?? '-' }}
             </a-descriptions-item>
             <a-descriptions-item label="标签">
               <a-tag v-for="tag in picture.tags" :key="tag">

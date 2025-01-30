@@ -3,7 +3,25 @@
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">空间管理</h2>
       <a-space style="margin-right: 100px">
-        <a-button type="primary" href="/add_space" :icon="h(CloudOutlined)"> 创建空间 </a-button>
+        <a-button type="primary" href="/add_space" :icon="h(CloudOutlined)"> 创建空间</a-button>
+        <a-button
+          type="primary"
+          ghost
+          href="/space_analyze?queryPublic=1"
+          target="_blank"
+          :icon="h(BarChartOutlined)"
+        >
+          公共图库分析
+        </a-button>
+        <a-button
+          type="primary"
+          ghost
+          href="/space_analyze?queryAll=1"
+          target="_blank"
+          :icon="h(BarChartOutlined)"
+        >
+          全部空间分析
+        </a-button>
       </a-space>
     </a-flex>
     <div style="margin-bottom: 12px" />
@@ -79,8 +97,22 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space wrap>
-            <a-button :icon="h(EditOutlined)" type="primary" :href="`/admin/update_space?id=${record.id}`">
+            <a-button
+              :icon="h(EditOutlined)"
+              type="primary"
+              :href="`/admin/update_space?id=${record.id}`"
+            >
               编辑
+            </a-button>
+            <!-- 分析空间 -->
+            <a-button
+              type="primary"
+              ghost
+              :href="`/space_analyze?spaceId=${record.id}`"
+              target="_blank"
+              :icon="h(BarChartOutlined)"
+            >
+              分析
             </a-button>
             <!-- 删除空间 气泡确认框 -->
             <a-popconfirm
@@ -114,6 +146,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   CloudOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize, formatSizeNoDecimalFraction } from '../../utils'
@@ -124,7 +157,7 @@ const columns = [
   {
     title: '空间Id',
     dataIndex: 'id',
-    width: 185,
+    width: 190,
   },
   {
     title: '空间名称',
@@ -134,7 +167,7 @@ const columns = [
   {
     title: '空间级别',
     dataIndex: 'spaceLevel',
-    width: 135,
+    width: 146,
   },
   {
     title: '使用情况',
@@ -144,7 +177,7 @@ const columns = [
   {
     title: '管理员Id',
     dataIndex: 'userId',
-    width: 185,
+    width: 190,
   },
   {
     title: '创建时间',

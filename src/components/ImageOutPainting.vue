@@ -3,11 +3,11 @@
     class="image-out-painting"
     v-model:visible="visible"
     title="AI 扩图"
-    width="700px"
+    :width="modalWidth"
     :footer="false"
     @cancel="closeModal"
   >
-    <a-row gutter="16">
+    <a-row gutter="30">
       <a-col :span="spanNum">
         <h4 v-if="resultImageUrl">原图</h4>
         <img :src="picture?.url" :alt="picture?.name" style="max-width: 100%" />
@@ -28,19 +28,19 @@
         v-if="!resultImageUrl"
         type="primary"
         ghost
-        :loading="!!taskId"
+        :loading="expandLoading"
         @click="createPictureOutTask"
       >
-        开始扩图
+        {{ expandLoading ? '正在扩图...' : '开始扩图' }}
       </a-button>
       <a-button
         v-if="resultImageUrl"
         type="primary"
         ghost
-        :loading="!!taskId"
+        :loading="expandLoading"
         @click="createPictureOutTask"
       >
-        不满意，重新扩图
+        {{ expandLoading ? '正在扩图...' : '不满意，重新扩图' }}
       </a-button>
       <a-button v-if="resultImageUrl" type="primary" :loading="uploading" @click="handleUpload">
         应用效果图
@@ -77,20 +77,34 @@ const taskId = ref<string>()
 // 扩图效果图
 const resultImageUrl = ref<string>()
 
+const expandLoading = ref(false)
+
 /**
  * 创建 AI 扩图任务
  */
 const createPictureOutTask = async () => {
+  expandLoading.value = true
   if (!loginUser) {
     message.error('请先登录')
+    expandLoading.value = false
     return
   }
-  if (loginUser?.id !== props.picture?.userId) {
-    message.error('无权限')
-    return
+  if (props.picture?.spaceId !== null) {
+    if (loginUser?.id !== props.picture?.userId) {
+      message.error('无权限操作图片')
+      expandLoading.value = false
+      return
+    }
+  } else {
+    if (loginUser?.id !== props.picture?.userId && loginUser.userRole !== 'admin') {
+      message.error('无权限操作图片')
+      expandLoading.value = false
+      return
+    }
   }
   if (!props.picture?.id) {
     message.error('要扩图的图片不存在')
+    expandLoading.value = false
     return
   }
   const picWidth = props.picture?.picWidth
@@ -106,6 +120,7 @@ const createPictureOutTask = async () => {
     picHeight > 4096
   ) {
     message.error('该图片分辨率不支持 AI 扩图，支持范围：[512像素，4096像素]')
+    expandLoading.value = false
     return
   }
   const picFormat = props.picture?.picFormat
@@ -117,6 +132,7 @@ const createPictureOutTask = async () => {
     picFormat !== 'webp'
   ) {
     message.error('该图片格式不支持 AI 扩图，支持格式：[JPG、JPEG、PNG、HEIF、WEBP]')
+    expandLoading.value = false
     return
   }
   const res = await createPictureOutPaintingTaskUsingPost({
@@ -129,7 +145,7 @@ const createPictureOutTask = async () => {
   })
   // @ts-ignore
   if (res.data.code === 0 && res.data.data) {
-    message.warn('努力扩图中。。。请耐心等待，不要退出当前界面', 15)
+    message.warn('努力扩图中。。。大约需要 20-30 秒，请耐心等待，不要退出当前界面', 17)
     // @ts-ignore
     // 保存扩图任务Id
     taskId.value = res.data.data.output?.taskId
@@ -166,11 +182,14 @@ const startPolling = () => {
           message.success('扩图成功')
           // @ts-ignore
           resultImageUrl.value = taskResult.outputImageUrl
+          expandLoading.value = false
+          changeModalWidth()
           changeSpan()
           // 任务执行成功，立刻清理轮询
           clearPolling()
         } else if (taskResult?.taskStatus === 'FAILED') {
           message.error('扩图失败，' + res.data.message)
+          expandLoading.value = false
           // 任务执行失败，立刻清理轮询
           clearPolling()
         }
@@ -179,10 +198,11 @@ const startPolling = () => {
       console.log('扩图任务轮询失败，', error)
       // @ts-ignore
       message.error('扩图任务轮询失败，' + error.message)
+      expandLoading.value = false
       // 轮询请求失败，立刻清理轮询
       clearPolling()
     }
-  }, 3000) // 每三秒请求后端，查询扩图结果
+  }, 2000) // 每三秒请求后端，查询扩图结果
 }
 
 /**
@@ -267,7 +287,18 @@ const changeSpan = () => {
   if (!resultImageUrl.value) {
     spanNum.value = 24
   } else {
-    spanNum.value = 12
+    spanNum.value = 8
+  }
+}
+const modalWidth = ref<number>()
+/**
+ * 改变弹窗宽度
+ */
+const changeModalWidth = () => {
+  if (resultImageUrl.value) {
+    modalWidth.value = 1500
+  } else {
+    modalWidth.value = 600
   }
 }
 </script>

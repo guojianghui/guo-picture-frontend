@@ -16,6 +16,7 @@ import SpaceDetailPage from '@/Pages/SpaceDetailPage.vue'
 import UploadPictureToMySpacePage from '@/Pages/UploadPictureToMySpacePage.vue'
 import AddPicturePage from '@/Pages/AddPicturePage.vue'
 import SearchPicturePage from '@/Pages/SearchPicturePage.vue'
+import SpaceAnalyzePage from '@/Pages/SpaceAnalyzePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -56,6 +57,11 @@ const router = createRouter({
       name: '空间详情',
       component: SpaceDetailPage,
       props: true,
+    },
+    {
+      path: '/space_analyze',
+      name: '空间分析',
+      component: SpaceAnalyzePage,
     },
     {
       path: '/search_picture',
@@ -101,6 +107,11 @@ const router = createRouter({
       path: '/admin/spaceManage',
       name: '空间管理',
       component: SpaceManagePage,
+    },
+    {
+      path: '/admin/spaceAnalyze',
+      name: '管理员-空间分析',
+      component: SpaceAnalyzePage,
     },
     {
       path: '/admin/update_space',

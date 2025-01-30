@@ -25,7 +25,7 @@ export const formatSizeNoDecimalFraction = (size?: number) => {
   if (size < 1024 * 1024) return (size / 1024).toFixed(0) + ' KB'
   if (size < 1024 * 1024 * 1024) return (size / (1024 * 1024)).toFixed(0) + ' MB'
   // @ts-ignore
-  return (size / (1024 * 1024 * 1024)).toFixed(2) + ' GB'
+  return (size / (1024 * 1024 * 1024)).toFixed(0) + ' GB'
 }
 
 /**
@@ -39,3 +39,11 @@ export function downloadImage(url?: string, fileName?: string) {
   }
   saveAs(url, fileName)
 }
+
+// export const formatAnalyzeCountShow = (count?: number) => {
+//   if (!count) {
+//     return 0 as number
+//   }
+//   // @ts-ignore
+//   return `${count} 张`
+// }
