@@ -120,6 +120,7 @@
               :icon="h(CheckOutlined)"
               type="primary"
               @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.PASS)"
+              title="过审图片"
             >
               通过
             </a-button>
@@ -130,6 +131,7 @@
               style="opacity: 95%"
               danger
               @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.REJECT)"
+              title="使图片为 “未过审”"
             >
               拒绝
             </a-button>
@@ -137,6 +139,7 @@
               :icon="h(EditOutlined)"
               type="primary"
               :href="`/edit_picture?id=${record.id}`"
+              title="编辑图片信息"
             >
               编辑
             </a-button>
@@ -149,8 +152,14 @@
               @cancel="cancelDelete"
             >
               <a href="#">
-                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%"
-                  >删除
+                <a-button
+                  :icon="h(DeleteOutlined)"
+                  type="primary"
+                  danger
+                  style="opacity: 95%"
+                  title="删除图片"
+                >
+                  删除
                 </a-button>
               </a>
             </a-popconfirm>
@@ -191,7 +200,7 @@ import { ColorPicker } from 'vue3-colorpicker'
 // 图片管理表格第一行信息
 const columns = [
   {
-    title: '图片Id',
+    title: '图片ID',
     dataIndex: 'id',
     width: 110,
   },
@@ -229,7 +238,7 @@ const columns = [
     width: 130,
   },
   {
-    title: '创建人Id',
+    title: '创建人ID',
     dataIndex: 'userId',
     width: 120,
   },

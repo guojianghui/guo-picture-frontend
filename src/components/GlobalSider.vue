@@ -1,6 +1,6 @@
 <template>
   <div id="globalSider">
-    <a-layout-sider width="145" collapsible defaultCollapsed >
+    <a-layout-sider width="145" collapsible defaultCollapsed>
       <a-menu
         v-model:selectedKeys="current"
         mode="inline"
@@ -12,16 +12,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, h, ref } from 'vue'
-import {
-  HomeOutlined,
-  UserOutlined,
-  CloudOutlined,
-} from '@ant-design/icons-vue'
+import { computed, h, ref, watchEffect } from 'vue'
+import { HomeOutlined, UsergroupAddOutlined, CloudOutlined } from '@ant-design/icons-vue'
 // @ts-ignore
-import { MenuProps } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+import { SPACE_TYPE_ENUM } from '@/constants/space.ts'
+import { listMyTeamSpaceUsingPost } from '@/api/spaceUserController.ts'
 
 const loginUserStore = useLoginUserStore()
 // 使用 computed 属性获取登录用户的信息
@@ -30,8 +28,8 @@ const loginUser = computed(() => loginUserStore.loginUser)
 const loginUserRole = computed(() => loginUserStore.loginUser.userRole)
 const router = useRouter()
 
-// 未经过权限过滤的原始菜单
-const menuItems = [
+// 固定的侧边栏列表
+const fixedMenuItems = [
   {
     key: '/',
     icon: () => h(HomeOutlined),
@@ -44,26 +42,56 @@ const menuItems = [
     label: '我的云空间',
     title: '我的云空间',
   },
+  {
+    key: '/add_space?type=' + SPACE_TYPE_ENUM.TEAM,
+    icon: () => h(UsergroupAddOutlined),
+    label: '创建团队',
+    title: '创建团队',
+  },
 ]
 
-// 过滤菜单项
-const filterMenus = (menus = [] as MenuProps['items']) => {
-  // 管理员才能看到 /admin 开头的菜单
-  return menus?.filter((menu) => {
-    // @ts-ignore
-    if (menu?.key?.startsWith('/admin')) {
-      const loginUser = loginUserStore.loginUser
-      if (!loginUser || loginUser.userRole !== 'admin') {
-        return false
-      }
+const teamSpaceList = ref<API.SpaceUserVO[]>([])
+const menuItems = computed(() => {
+  // 如果用户没有处于任何团队空间中，那么展示固定侧边栏即可
+  if (teamSpaceList.value.length < 1) {
+    return fixedMenuItems
+  }
+  // 有团队空间，则展示固定侧边栏 + 团队空间菜单
+  const teamSpaceSubMenus = teamSpaceList.value.map((spaceUser) => {
+    const space = spaceUser.space
+    return {
+      key: '/space/' + spaceUser.spaceId,
+      label: space?.spaceName,
     }
-    return true
   })
+  const teamSpaceMenuGroup = {
+    type: 'group',
+    label: '我的团队',
+    key: 'teamSpace',
+    children: teamSpaceSubMenus,
+  }
+  return [...fixedMenuItems, teamSpaceMenuGroup]
+})
+
+// 加载团队空间列表
+const fetchTeamSpaceList = async () => {
+  const res = await listMyTeamSpaceUsingPost()
+  if (res.data.code === 0 && res.data.data) {
+    teamSpaceList.value = res.data.data
+  } else {
+    message.error('加载我的团队空间失败，' + res.data.message)
+  }
 }
 
-// 经过权限过滤的菜单
-// @ts-ignore
-const items = computed<MenuProps['items']>(() => filterMenus(originItems))
+/**
+ * 监听变量，改变时触发数据的重新加载
+ */
+watchEffect(() => {
+  // 登录才加载
+  if (loginUserStore.loginUser.id) {
+    fetchTeamSpaceList()
+  }
+})
 
 /**
  * 菜单路由跳转
@@ -71,13 +99,7 @@ const items = computed<MenuProps['items']>(() => filterMenus(originItems))
 // @ts-ignore
 const doMenuClick = ({ key }) => {
   if (key !== 'others') {
-    router.push({
-      path: key,
-    })
-  } else {
-    router.push({
-      path: '/',
-    })
+    router.push(key)
   }
 }
 

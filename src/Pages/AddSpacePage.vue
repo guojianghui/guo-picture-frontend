@@ -1,6 +1,6 @@
 <template>
   <div id="addSpacePage">
-    <h2 style="margin-bottom: 16px; text-align: center">创建个人云空间</h2>
+    <h2 style="margin-bottom: 16px; text-align: center">创建{{ SPACE_TYPE_MAP[spaceType] }}</h2>
     <!-- 空间信息表单 -->
     <a-form layout="vertical" :model="spaceForm" @finish="handleSubmit">
       <a-form-item label="云空间名称" name="name">
@@ -37,13 +37,13 @@
         支持创建 普通版 会员版 超级会员版 三种个人云空间
       </a-typography-paragraph>
       <a-typography-paragraph v-if="spaceLevelList[0]">
-        {{ spaceLevelList[0].text }}：最大容量{{
+        {{ spaceLevelList[0].text }}：最大容量 {{
           formatSizeNoDecimalFraction(spaceLevelList[0].maxSize)
         }}
         ，可上传{{ spaceLevelList[0].maxCount }}张图片
       </a-typography-paragraph>
       <a-typography-paragraph v-if="spaceLevelList[1]">
-        {{ spaceLevelList[1].text }}：最大容量{{
+        {{ spaceLevelList[1].text }}：最大容量 {{
           formatSizeNoDecimalFraction(spaceLevelList[1].maxSize)
         }}
         ，可上传{{ spaceLevelList[1].maxCount }}张图片
@@ -70,7 +70,7 @@
         </a-popconfirm>
       </a-typography-paragraph>
       <a-typography-paragraph v-if="spaceLevelList[2]">
-        {{ spaceLevelList[2].text }}：最大容量{{
+        {{ spaceLevelList[2].text }}：最大容量 {{
           formatSizeNoDecimalFraction(spaceLevelList[2].maxSize)
         }}
         ，可上传{{ spaceLevelList[2].maxCount }}张图片
@@ -101,32 +101,43 @@
 </template>
 
 <script lang="ts" setup>
-import { h, onMounted, reactive, ref } from 'vue'
+import { computed, h, onMounted, reactive, ref } from 'vue'
 import { addSpaceUsingPost, listSpaceLevelUsingGet } from '@/api/spaceController.ts'
 import { message } from 'ant-design-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   CloudOutlined,
   SketchOutlined,
   CrownOutlined,
   QuestionCircleOutlined,
 } from '@ant-design/icons-vue'
-import { SPACE_LEVEL_DETAIL_OPTIONS } from '@/constants/space.ts'
+import { SPACE_LEVEL_DETAIL_OPTIONS, SPACE_TYPE_ENUM, SPACE_TYPE_MAP } from '@/constants/space.ts'
 import { formatSizeNoDecimalFraction } from '../utils'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
+
+const router = useRouter()
+const route = useRoute()
 
 const space = ref<API.SpaceVO>()
 // 空间信息表单，类型是创建空间请求体，默认是空对象
 const spaceForm = reactive<API.SpaceAddRequest>({})
+
 // 空间级别列表
 const spaceLevelList = ref<API.SpaceLevel[]>([])
+
+// 空间类型，默认为私有空间
+const spaceType = computed(() => {
+  if (route.query?.type) {
+    return Number(route.query.type)
+  } else {
+    return SPACE_TYPE_ENUM.PRIVATE
+  }
+})
 
 const loginUserStore = useLoginUserStore()
 const loginUser = loginUserStore.loginUser
 
 const loading = ref(false)
-
-const router = useRouter()
 
 // 选择空间级别后简洁展示
 const handleSelectChange = (value: number) => {
@@ -160,6 +171,7 @@ const handleSubmit = async (values: any) => {
   }
   const res = await addSpaceUsingPost({
     ...spaceForm,
+    spaceType: spaceType.value,
   })
   if (res.data.code === 0 && res.data.data) {
     message.success('创建成功')

@@ -66,11 +66,10 @@
 import { computed, h, ref } from 'vue'
 import {
   HomeOutlined,
-  TeamOutlined,
+  UserSwitchOutlined,
   FileAddOutlined,
   PictureOutlined,
   RobotOutlined,
-  CloudOutlined,
   CloudServerOutlined,
 } from '@ant-design/icons-vue'
 // @ts-ignore
@@ -102,7 +101,7 @@ const originItems = [
   },
   {
     key: '/admin/userManage',
-    icon: () => h(TeamOutlined),
+    icon: () => h(UserSwitchOutlined),
     label: '用户管理',
     title: '用户管理',
   },

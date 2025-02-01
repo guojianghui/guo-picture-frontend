@@ -4,7 +4,12 @@
       {{ picture && uploadType === 'file' ? `点击图片可重新上传` : `上传新图片` }}
     </h2>
     <a-typography-paragraph v-if="spaceId" type="secondary" style="text-align: center">
-      保存至个人云：<a :href="`/space/${spaceId}`" target="_blank"> {{ spaceName ?? spaceId }}</a>
+      保存至{{ spaceType === 0 ? '个人云' : '团队云' }}：<a
+        :href="`/space/${spaceId}`"
+        target="_blank"
+      >
+        {{ spaceName ?? spaceId }}</a
+      >
     </a-typography-paragraph>
     <!-- 选择图片上传方式 -->
     <a-tabs v-model:activeKey="uploadType">
@@ -69,7 +74,7 @@
             取消创建
           </a-button>
           <a-button type="text" html-type="submit" block :icon="h(CloudUploadOutlined)">
-            保存至个人云
+            保存至{{ spaceType === 0 ? '个人云' : '团队云' }}
           </a-button>
         </a-flex>
       </a-form-item>
@@ -107,16 +112,18 @@ const spaceId = computed(() => {
 })
 
 const spaceName = ref<string>()
+const spaceType = ref<number>()
 
-const getSpaceName = async () => {
+const getSpaceNameAndType = async () => {
   const res = await getSpaceVoByIdUsingGet({
     // @ts-ignore
     id: spaceId.value,
   })
   if (res.data.code === 0 && res.data.data) {
     spaceName.value = res.data.data?.spaceName
+    spaceType.value = res.data.data?.spaceType
   } else {
-    message.error('获取个人云名称失败，' + res.data.message)
+    message.error('获取云名称失败，' + res.data.message)
   }
 }
 /**
@@ -236,7 +243,7 @@ const getTagCategoryOptions = async () => {
 
 onMounted(() => {
   getTagCategoryOptions()
-  getSpaceName()
+  getSpaceNameAndType()
 })
 </script>
 

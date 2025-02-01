@@ -86,6 +86,7 @@
               </a-button>
               <!-- 编辑图片 -->
               <a-button
+                v-if="canEdit"
                 size="large"
                 :icon="h(EditOutlined)"
                 type="text"
@@ -101,12 +102,13 @@
                 @cancel="cancelDelete"
               >
                 <a-button
+                  v-if="canDelete"
                   size="large"
                   :icon="h(DeleteOutlined)"
                   danger
                   style="opacity: 85%"
                   type="text"
-                  title="从个人云删除图片"
+                  title="从云中删除图片"
                   @click="
                     (e) => {
                       e.stopPropagation()
@@ -145,6 +147,9 @@ interface Props {
   spaceId?: number
   loading?: boolean
   onReload?: () => void
+  canEdit?: boolean
+  canDelete?: boolean
+  publicFlag?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -152,6 +157,8 @@ const props = withDefaults(defineProps<Props>(), {
   // @ts-ignore
   spaceId: null,
   loading: false,
+  canEdit: false,
+  canDelete: false,
 })
 
 const router = useRouter()
@@ -161,12 +168,22 @@ const doClickPictureCard = (picture: API.PictureVO) => {
   const loginUserStore = useLoginUserStore()
   loginUserStore.fetchLoginUser()
   const loginUser = loginUserStore.loginUser
-  const url = `/picture/${picture.id}`
-  if (loginUser.userName === '未登录') {
-    // message.error('登录后查看图片信息')
-    router.push(url)
+  if(props.publicFlag) {
+    const url = `/picture/${picture.id}`
+    if (loginUser.userName === '未登录') {
+      // message.error('登录后查看图片信息')
+      router.push(url)
+    } else {
+      window.open(url, '_blank')
+    }
   } else {
-    window.open(url, '_blank')
+    const url = `/pictureNoPublic/${picture.id}`
+    if (loginUser.userName === '未登录') {
+      // message.error('登录后查看图片信息')
+      router.push(url)
+    } else {
+      window.open(url, '_blank')
+    }
   }
 }
 

@@ -17,6 +17,8 @@ import UploadPictureToMySpacePage from '@/Pages/UploadPictureToMySpacePage.vue'
 import AddPicturePage from '@/Pages/AddPicturePage.vue'
 import SearchPicturePage from '@/Pages/SearchPicturePage.vue'
 import SpaceAnalyzePage from '@/Pages/SpaceAnalyzePage.vue'
+import SpaceUserManagePage from '@/Pages/admin/SpaceUserManagePage.vue'
+import PictureDetailForNotPublicPage from '@/Pages/PictureDetailForNotPublicPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -50,6 +52,12 @@ const router = createRouter({
       path: '/picture/:id',
       name: '图片详情',
       component: PictureDetailPage,
+      props: true,
+    },
+    {
+      path: '/pictureNoPublic/:id',
+      name: '非公共图片详情',
+      component: PictureDetailForNotPublicPage,
       props: true,
     },
     {
@@ -107,6 +115,12 @@ const router = createRouter({
       path: '/admin/spaceManage',
       name: '空间管理',
       component: SpaceManagePage,
+    },
+    {
+      path: '/spaceUserManage/:id',
+      name: '空间成员管理',
+      component: SpaceUserManagePage,
+      props: true,
     },
     {
       path: '/admin/spaceAnalyze',

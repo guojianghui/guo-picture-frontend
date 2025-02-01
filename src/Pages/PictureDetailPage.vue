@@ -445,7 +445,7 @@ const changeMd = () => {
   if (picture.value.spaceId === null) {
     if (loginUser.userRole === 'admin') {
       md.value = 17
-    } else if (loginUser.id === picture.value?.userId){
+    } else if (loginUser.id === picture.value?.userId) {
       md.value = 18
     } else {
       md.value = 17
@@ -462,7 +462,7 @@ const changeMd = () => {
 
 // 首次进入图片详情页，加载数据，改变两侧长度
 onMounted(() => {
-  // changeMd()函数 执行在 fetchPictureDetail()函数内，保证 picture一定正确或者
+  // changeMd()函数 执行在 fetchPictureDetail()函数内，保证 picture一定正确获得
   fetchPictureDetail()
 })
 </script>

@@ -27,34 +27,46 @@
     <div style="margin-bottom: 12px" />
     <!-- 空间搜索表单 -->
     <a-form layout="inline" :model="searchParams">
-      <a-form-item label="空间名称" class="spaceName">
-        <a-input
-          v-model:value="searchParams.spaceName"
-          placeholder="模糊搜索空间名称"
-          style="min-width: 235px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="空间级别">
-        <a-select
-          v-model:value="searchParams.spaceLevel"
-          placeholder="选择空间级别"
-          :options="SPACE_LEVEL_OPTIONS"
-          allow-clear
-          style="min-width: 150px"
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="空间管理员Id">
-        <a-input
-          v-model:value="searchParams.userId"
-          placeholder="输入用户Id，精确查找其管理的空间"
-          style="min-width: 280px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
+      <div class="spaceSearchForm">
+        <a-form-item label="空间名称" class="spaceName">
+          <a-input
+            v-model:value="searchParams.spaceName"
+            placeholder="模糊搜索空间名称"
+            style="min-width: 235px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="空间级别">
+          <a-select
+            v-model:value="searchParams.spaceLevel"
+            placeholder="选择空间级别"
+            :options="SPACE_LEVEL_OPTIONS"
+            allow-clear
+            style="min-width: 150px"
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="空间类别" name="spaceType">
+          <a-select
+            v-model:value="searchParams.spaceType"
+            :options="SPACE_TYPE_OPTIONS"
+            placeholder="选择空间类别"
+            allow-clear
+            style="min-width: 150px"
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="空间管理员ID">
+          <a-input
+            v-model:value="searchParams.userId"
+            placeholder="输入用户Id，精确查找其管理的空间"
+            style="min-width: 280px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+      </div>
     </a-form>
     <div style="margin-bottom: 16px" />
     <!-- 空间数据表单 -->
@@ -80,6 +92,16 @@
             </a-tag>
           </div>
         </template>
+        <template v-if="column.dataIndex === 'spaceType'">
+          <div>
+            <a-tag v-if="record.spaceType === 0" color="pink">
+              {{ SPACE_TYPE_MAP[record.spaceType] }}
+            </a-tag>
+            <a-tag v-if="record.spaceType === 1" color="green">
+              {{ SPACE_TYPE_MAP[record.spaceType] }}
+            </a-tag>
+          </div>
+        </template>
         <template v-if="column.dataIndex === 'spaceUseInfo'">
           <div>
             已使用容量：{{ formatSize(record.totalSize) }} /
@@ -101,6 +123,7 @@
               :icon="h(EditOutlined)"
               type="primary"
               :href="`/admin/update_space?id=${record.id}`"
+              title="编辑空间信息"
             >
               编辑
             </a-button>
@@ -111,6 +134,7 @@
               :href="`/space_analyze?spaceId=${record.id}`"
               target="_blank"
               :icon="h(BarChartOutlined)"
+              title="对空间数据进行综合分析"
             >
               分析
             </a-button>
@@ -123,7 +147,12 @@
               @cancel="cancelDelete"
             >
               <a href="#">
-                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 95%"
+                <a-button
+                  :icon="h(DeleteOutlined)"
+                  type="primary"
+                  danger
+                  style="opacity: 95%"
+                  title="删除空间"
                   >删除
                 </a-button>
               </a>
@@ -150,24 +179,35 @@ import {
 } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import { formatSize, formatSizeNoDecimalFraction } from '../../utils'
-import { SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '../../constants/space.ts'
+import {
+  SPACE_LEVEL_MAP,
+  SPACE_LEVEL_OPTIONS,
+  SPACE_TYPE_MAP,
+  SPACE_TYPE_OPTIONS,
+} from '../../constants/space.ts'
 
 // 空间管理表格第一行信息
 const columns = [
   {
-    title: '空间Id',
+    title: '空间ID',
     dataIndex: 'id',
-    width: 190,
+    width: 185,
   },
   {
     title: '空间名称',
     dataIndex: 'spaceName',
-    width: 190,
+    ellipsis: true,
+    width: 185,
   },
   {
     title: '空间级别',
     dataIndex: 'spaceLevel',
-    width: 146,
+    width: 140,
+  },
+  {
+    title: '空间类型',
+    dataIndex: 'spaceType',
+    width: 140,
   },
   {
     title: '使用情况',
@@ -175,19 +215,19 @@ const columns = [
     width: 240,
   },
   {
-    title: '管理员Id',
+    title: '管理员ID',
     dataIndex: 'userId',
-    width: 190,
+    width: 185,
   },
   {
     title: '创建时间',
     dataIndex: 'createTime',
-    width: 190,
+    width: 135,
   },
   {
     title: '编辑时间',
     dataIndex: 'editTime',
-    width: 190,
+    width: 135,
   },
   {
     title: '操作',
@@ -315,7 +355,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.spaceName {
-  margin-left: 300px;
+.spaceSearchForm {
+  display: flex;
+  margin: auto;
 }
 </style>

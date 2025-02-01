@@ -5,7 +5,7 @@
         <GlobalHeader />
       </a-layout-header>
       <a-layout>
-        <global-sider class="sider" v-if="!route.path.includes('/add_space')" />
+        <global-sider class="sider"/>
         <a-layout-content class="content">
           <router-view />
         </a-layout-content>

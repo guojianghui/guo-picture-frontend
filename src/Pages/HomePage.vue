@@ -110,17 +110,24 @@
               type="primary"
               @click="clearSearchParams"
               size="large"
+              title="清空所有搜索和匹配条件，并刷新数据"
             >
               重置搜索或匹配
             </a-button>
           </a-form-item>
           <a-form-item class="refreshButton">
-            <a-button :icon="h(ReloadOutlined)" type="primary" size="large" @click="refreshData">
+            <a-button
+              :icon="h(ReloadOutlined)"
+              type="primary"
+              size="large"
+              @click="refreshData"
+              title="刷新数据，但是不清空搜索"
+            >
               刷新列表
             </a-button>
           </a-form-item>
           <!-- 主色调搜索 -->
-          <a-form-item label="主色调相似匹配" style="margin-top: 3px">
+          <a-form-item label="主色调相似匹配" style="margin-top: 3px" title="匹配主色调相似的图片">
             <color-picker format="hex" @pureColorChange="onColorChange" />
           </a-form-item>
         </div>
@@ -144,7 +151,7 @@
       </a-checkable-tag>
     </div>
     <!-- 图片列表 -->
-    <picture-list :dataList="dataList" :loading="loading" />
+    <picture-list :dataList="dataList" :loading="loading" :publicFlag="publicFlag"/>
     <a-pagination
       style="text-align: center"
       show-quick-jumper
@@ -182,6 +189,8 @@ const selectedCategory = ref<string>('all')
 const tagList = ref<string[]>([])
 // 选中标签
 const selectedTagList = ref<boolean[]>([])
+
+const publicFlag = ref<boolean>(true)
 
 // 定义数据类型
 const dataList = ref<API.PictureVO[]>([])

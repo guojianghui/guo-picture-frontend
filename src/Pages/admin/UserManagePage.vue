@@ -3,46 +3,55 @@
     <a-flex justify="space-between">
       <h2 style="margin-left: 100px">用户管理</h2>
       <a-space style="margin-right: 100px">
-        <a-button type="primary" href="/user/register" :icon="h(UserAddOutlined)"> 新增用户 </a-button>
+        <a-button
+          type="primary"
+          href="/user/register"
+          :icon="h(UserAddOutlined)"
+          title="新增用户（管理员）"
+        >
+          新增用户
+        </a-button>
       </a-space>
     </a-flex>
     <div style="margin-bottom: 12px" />
     <!-- 用户搜索表单 -->
     <a-form layout="inline" :model="searchParams">
-      <a-form-item label="用户Id" class="userId">
-        <a-input
-          v-model:value="searchParams.id"
-          placeholder="精确搜索"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="账号">
-        <a-input
-          v-model:value="searchParams.userAccount"
-          placeholder="模糊搜索"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="关键词">
-        <a-input
-          v-model:value="searchParams.searchText"
-          placeholder="用户昵称或个性签名"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
-      <a-form-item label="身份">
-        <a-auto-complete
-          v-model:value="searchParams.userRole"
-          placeholder="user/admin/vip/svip"
-          :options="userRoleOptions"
-          style="min-width: 180px"
-          allow-clear
-          @change="doSearch"
-        />
-      </a-form-item>
+      <div class="userSearchForm">
+        <a-form-item label="用户Id" class="userId">
+          <a-input
+            v-model:value="searchParams.id"
+            placeholder="精确搜索"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="账号">
+          <a-input
+            v-model:value="searchParams.userAccount"
+            placeholder="模糊搜索"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="关键词">
+          <a-input
+            v-model:value="searchParams.searchText"
+            placeholder="用户昵称或个性签名"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+        <a-form-item label="身份">
+          <a-auto-complete
+            v-model:value="searchParams.userRole"
+            placeholder="user/admin/vip/svip"
+            :options="userRoleOptions"
+            style="min-width: 180px"
+            allow-clear
+            @change="doSearch"
+          />
+        </a-form-item>
+      </div>
     </a-form>
     <div style="margin-bottom: 16px" />
     <!-- 用户数据表单 -->
@@ -81,7 +90,8 @@
               :icon="h(EditOutlined)"
               type="primary"
               @click="doEdit(record.id)"
-            >编辑
+              title="编辑用户信息"
+              >编辑
             </a-button>
             <!-- 删除用户 气泡确认框 -->
             <a-popconfirm
@@ -92,7 +102,15 @@
               @cancel="cancelDelete"
             >
               <a href="#">
-                <a-button :icon="h(DeleteOutlined)" type="primary" danger style="opacity: 93%">删除</a-button>
+                <a-button
+                  :icon="h(DeleteOutlined)"
+                  type="primary"
+                  danger
+                  style="opacity: 93%"
+                  title="删除用户"
+                >
+                  删除
+                </a-button>
               </a>
             </a-popconfirm>
           </a-space>
@@ -116,7 +134,7 @@ import dayjs from 'dayjs'
 // 用户管理表格第一行信息
 const columns = [
   {
-    title: '用户Id',
+    title: '用户ID',
     dataIndex: 'id',
     width: 190,
   },
@@ -272,7 +290,8 @@ const doEdit = (id: number) => {
 </script>
 
 <style scoped>
-.userId {
-  margin-left: 270px;
+.userSearchForm {
+  display: flex;
+  margin: auto;
 }
 </style>

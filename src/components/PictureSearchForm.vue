@@ -133,7 +133,7 @@
         </a-form-item>
         <a-form-item>
           <a-space>
-            <a-button :icon="h(ClearOutlined)" type="primary" @click="clearSearchParams">
+            <a-button :icon="h(ClearOutlined)" type="primary" @click="clearSearchParams" title="清空所有搜索和匹配条件，并刷新数据">
               重置搜索或匹配
             </a-button>
           </a-space>

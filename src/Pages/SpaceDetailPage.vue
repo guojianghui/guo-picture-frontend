@@ -2,30 +2,58 @@
   <div id="spaceDetailPage">
     <!-- 空间信息 -->
     <a-flex justify="space-between" style="margin-left: 100px; margin-right: 100px">
-      <h2>{{ space.spaceName }}（个人云）</h2>
+      <h2 v-if="canViewPicture">{{ space.spaceName }}（{{ SPACE_TYPE_MAP[space.spaceType] }}）</h2>
       <a-space size="middle">
         <!-- 主色调搜索 -->
-        <a-form-item label="主色调相似匹配" style="margin-top: 23px">
+        <a-form-item label="主色调相似匹配" style="margin-top: 23px" title="匹配主色调相似的图片" v-if="canViewPicture">
           <color-picker format="hex" @pureColorChange="onColorChange" />
         </a-form-item>
         <a-button
+          v-if="canUploadPicture"
           type="primary"
           :href="`/upload_picture_to_my_space?spaceId=${space.id}`"
           :icon="h(CloudUploadOutlined)"
-          >上传新图片
+          title="上传新图片至云"
+          >上传新图
         </a-button>
         <a-button
+          v-if="canManageSpaceUser"
+          :href="`/spaceUserManage/${id}`"
+          type="primary"
+          ghost
+          target="_blank"
+          :icon="h(UserSwitchOutlined)"
+          title="管理空间成员、编辑权限信息"
+          >成员管理
+        </a-button>
+        <a-button
+          v-if="canManageSpaceUser"
           :href="`/space_analyze?spaceId=${space.id}`"
           type="primary"
           ghost
           :icon="h(BarChartOutlined)"
+          title="对空间数据进行综合分析"
           >空间分析
         </a-button>
-        <a-button type="primary" ghost @click="doBatchEdit" :icon="h(EditOutlined)">
-          批量编辑图片
+        <a-button
+          v-if="canEditPicture"
+          type="primary"
+          ghost
+          @click="doBatchEdit"
+          :icon="h(EditOutlined)"
+          title="批量编辑图片（仅对当前页面展示图片生效）"
+        >
+          批量编辑
         </a-button>
-        <a-button type="primary" ghost :href="`/edit_space?id=${space.id}`" :icon="h(EditOutlined)">
-          编辑云信息
+        <a-button
+          v-if="canManageSpaceUser"
+          type="primary"
+          ghost
+          :href="`/edit_space?id=${space.id}`"
+          :icon="h(EditOutlined)"
+          title="编辑云空间信息"
+        >
+          编辑云
         </a-button>
         <a-popover trigger="hover" placement="top" :color="'black'">
           <template #content>
@@ -44,9 +72,12 @@
             </div>
           </template>
           <template #title>
-            <div :style="{ color: 'white' }">个人云使用情况：</div>
+            <div :style="{ color: 'white' }">
+              {{ space.spaceType === SPACE_TYPE_ENUM.PRIVATE ? '个人云' : '团队云' }}使用情况：
+            </div>
           </template>
           <a-progress
+            v-if="canViewPicture"
             type="circle"
             :size="70"
             :percent="((space.totalSize * 100) / space.maxSize).toFixed(2)"
@@ -63,6 +94,9 @@
       :spaceId="space.id"
       :loading="loading"
       :onReload="fetchData"
+      :canEdit="canEditPicture"
+      :canDelete="canDeletePicture"
+      :publicFlag="publicFlag"
     />
     <template></template>
     <a-pagination
@@ -85,10 +119,15 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, h } from 'vue'
+import { onMounted, ref, h, watch, computed } from 'vue'
 import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 import { message } from 'ant-design-vue'
-import { EditOutlined, CloudUploadOutlined, BarChartOutlined } from '@ant-design/icons-vue'
+import {
+  EditOutlined,
+  CloudUploadOutlined,
+  BarChartOutlined,
+  UserSwitchOutlined,
+} from '@ant-design/icons-vue'
 import { useRoute } from 'vue-router'
 import {
   listPictureVoByPageUsingPost,
@@ -100,12 +139,29 @@ import PictureSearchForm from '@/components/PictureSearchForm.vue'
 import { ColorPicker } from 'vue3-colorpicker'
 import 'vue3-colorpicker/style.css'
 import BatchEditPictureModal from '@/components/BatchEditPictureModal.vue'
+import { SPACE_PERMISSION_ENUM, SPACE_TYPE_ENUM, SPACE_TYPE_MAP } from '../constants/space.ts'
 
 const props = defineProps<{
   id: string | number
 }>()
 
 const space = ref<API.SpaceVO>({ id: 0 })
+
+const publicFlag = ref<boolean>(false)
+
+// 通用权限检查函数
+function createPermissionChecker(permission: string) {
+  return computed(() => {
+    return (space.value.permissionList ?? []).includes(permission)
+  })
+}
+
+// 定义权限检查
+const canManageSpaceUser = createPermissionChecker(SPACE_PERMISSION_ENUM.SPACE_USER_MANAGE)
+const canUploadPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_UPLOAD)
+const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
+const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
+const canViewPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_VIEW)
 
 /**
  * 跳转后，根据id获取空间详情数据
@@ -243,6 +299,15 @@ const clearBatchForm = () => {
     batchEditPictureModalRef.value.clearForm()
   }
 }
+
+// 空间ID改变时，必须重新获取数据
+watch(
+  () => props.id,
+  () => {
+    fetchSpaceDetail()
+    fetchData()
+  },
+)
 </script>
 
 <style scoped></style>

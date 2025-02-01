@@ -145,11 +145,12 @@ const handleSubmit = async (values: any) => {
     loading.value = false
     return
   }
-  if (loginUser?.id !== picture.value?.userId) {
-    message.error('无权编辑图片')
-    loading.value = false
-    return
-  }
+  // 已经改为使用后端提供的统一的权限校验
+  // if (loginUser?.id !== picture.value?.userId) {
+  //   message.error('无权编辑图片')
+  //   loading.value = false
+  //   return
+  // }
   const pictureId = picture.value?.id
   if (!pictureId) {
     return

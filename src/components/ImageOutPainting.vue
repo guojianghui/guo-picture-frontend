@@ -145,7 +145,7 @@ const createPictureOutTask = async () => {
   })
   // @ts-ignore
   if (res.data.code === 0 && res.data.data) {
-    message.warn('努力扩图中。。。大约需要 20-30 秒，请耐心等待，不要退出当前界面', 17)
+    message.warn('努力扩图中。。。大约需要 25 - 35 秒，请耐心等待，不要退出当前界面', 17)
     // @ts-ignore
     // 保存扩图任务Id
     taskId.value = res.data.data.output?.taskId
