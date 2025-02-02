@@ -39,14 +39,14 @@ const fixedMenuItems = [
   {
     key: '/my_space',
     icon: () => h(CloudOutlined),
-    label: '我的云空间',
-    title: '我的云空间',
+    label: '我的个人云',
+    title: '我的个人云',
   },
   {
     key: '/add_space?type=' + SPACE_TYPE_ENUM.TEAM,
     icon: () => h(UsergroupAddOutlined),
-    label: '创建团队',
-    title: '创建团队',
+    label: '创建团队云',
+    title: '创建团队云',
   },
 ]
 
