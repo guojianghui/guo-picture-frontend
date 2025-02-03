@@ -168,6 +168,7 @@ import dayjs from 'dayjs'
 import { toHexColor } from '@/utils/HexColor.ts'
 import ShareModal from '@/components/ShareModal.vue'
 import { SPACE_PERMISSION_ENUM } from '@/constants/space.ts'
+import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 
 interface Props {
   id: string | number
@@ -194,23 +195,24 @@ function createPermissionChecker(permission: string) {
 const canEdit = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
 const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
 
+const space = ref<API.SpaceVO>()
+
 /**
- * 校验当前用户是否有权审核当前图片
+ * 获取图片对应的空间
  */
-const canReview = computed(() => {
-  // @ts-ignore
-  const loginUser = loginUserStore.loginUser
-  // 未登录不能审核
-  if (!loginUser.id) {
-    return false
-  }
-  // 仅管理员可以审核图片
-  // 位于个人云的图片不需要审核
-  if (picture.value.spaceId === null) {
-    return loginUser.userRole === 'admin'
+const fetchSpace = async () => {
+  const res = await getSpaceVoByIdUsingGet({
+    id: picture.value.spaceId,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    space.value = res.data.data
   } else {
-    return false
+    message.error('获取图片所在空间信息失败，' + res.data.message)
   }
+}
+
+const isPrivateSpace = computed(() => {
+  return space.value?.spaceType === 0
 })
 
 /**
@@ -224,6 +226,7 @@ const fetchPictureDetail = async () => {
     })
     if (res.data.code === 0 && res.data.data) {
       picture.value = res.data.data
+      fetchSpace()
       changeMd()
     } else {
       message.error('抱歉，' + res.data.message)
@@ -235,9 +238,10 @@ const fetchPictureDetail = async () => {
 
 // 下载原图
 const downloadOrigin = () => {
-  if (picture.value.spaceId !== null) {
+  // 如果是私人空间
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
+      message.error('无权下载图片')
       return
     }
   }
@@ -246,9 +250,9 @@ const downloadOrigin = () => {
 
 // 下载压缩图
 const downloadCompressed = () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
+      message.error('无权下载图片')
       return
     }
   }
@@ -257,9 +261,9 @@ const downloadCompressed = () => {
 
 // 下载缩略图
 const downloadThumbnail = () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
+      message.error('无权下载图片')
       return
     }
   }
@@ -270,7 +274,7 @@ const downloadThumbnail = () => {
 const toSearchPicturePage = () => {
   if (picture.value.spaceId !== null) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限进行识图操作')
+      message.error('无权进行识图')
       return
     }
   }
@@ -284,9 +288,9 @@ const shareModalRef = ref()
 const shareLink = ref<string>()
 // 分享
 const doShare = () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限分享图片')
+      message.error('无权分享图片')
       return
     }
   }
@@ -298,9 +302,9 @@ const doShare = () => {
 
 // 编辑图片
 const doEdit = () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限编辑图片信息')
+      message.error('无权编辑图片信息')
       return
     }
   }
@@ -315,7 +319,7 @@ const doEdit = () => {
 
 // 删除图片
 const doDelete = async () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
       message.error('无权限删除图片')
       return
@@ -359,7 +363,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-#pictureDetailPage {
+#pictureDetailForNotPublicPage {
   margin-bottom: 16px;
 }
 </style>

@@ -19,21 +19,32 @@
       outputType="png"
     />
     <div style="margin-bottom: 13px" />
+    <!-- 图片协同编辑操作 -->
+    <div class="image-edit-actions">
+      <a-space>
+        <a-button v-if="editingUser?.id" disabled>{{ editingUser?.userName }} 正在编辑</a-button>
+        <a-button v-if="canEnterEdit" type="primary" @click="enterEdit">进入编辑</a-button>
+        <a-button v-if="canExitEdit" @click="exitEdit">退出编辑</a-button>
+      </a-space>
+    </div>
+    <div style="margin-bottom: 13px" />
     <!-- 图片裁剪操作 -->
     <div class="image-cropper-actions">
       <a-space>
-        <a-button @click="rotateLeft">逆时针旋转</a-button>
-        <a-button @click="rotateRight">顺时针旋转</a-button>
-        <a-button @click="changeScale(1)">放大</a-button>
-        <a-button @click="changeScale(-1)">缩小</a-button>
-        <a-button type="primary" :loading="loading" @click="handleConfirm">确认</a-button>
+        <a-button @click="rotateLeft" :disabled="!canEdit">逆时针旋转</a-button>
+        <a-button @click="rotateRight" :disabled="!canEdit">顺时针旋转</a-button>
+        <a-button @click="changeScale(1)" :disabled="!canEdit">放大</a-button>
+        <a-button @click="changeScale(-1)" :disabled="!canEdit">缩小</a-button>
+        <a-button type="primary" :loading="loading" @click="handleConfirm" :disabled="!canEdit">
+          确认
+        </a-button>
       </a-space>
     </div>
   </a-modal>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { uploadPictureByFileUsingPost } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
@@ -93,30 +104,31 @@ const handleUpload = async ({ file }: any) => {
     loading.value = false
     return
   }
-  if (loginUser?.id !== props.picture?.userId) {
-    message.error('无权裁切图片')
-    loading.value = false
-    return
-  }
-    try {
-      const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
-      params.spaceId = props.spaceId
-      const res = await uploadPictureByFileUsingPost(params, {}, file)
+  // 改为后端协同编辑统一校验
+  // if (loginUser?.id !== props.picture?.userId) {
+  //   message.error('无权裁切图片')
+  //   loading.value = false
+  //   return
+  // }
+  try {
+    const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
+    params.spaceId = props.spaceId
+    const res = await uploadPictureByFileUsingPost(params, {}, file)
+    // @ts-ignore
+    if (res.data.code === 0 && res.data.data) {
+      message.success('图片裁切成功')
       // @ts-ignore
-      if (res.data.code === 0 && res.data.data) {
-        message.success('图片裁切成功')
-        // @ts-ignore
-        props.onSuccess?.(res.data.data)
-        // @ts-ignore
-        closeModal()
-      } else {
-        // @ts-ignore
-        message.error('图片裁切失败，' + res.data.message)
-      }
-    } catch (error) {
+      props.onSuccess?.(res.data.data)
       // @ts-ignore
-      message.error('图片裁切失败，' + error.message)
+      closeModal()
+    } else {
+      // @ts-ignore
+      message.error('图片裁切失败，' + res.data.message)
     }
+  } catch (error) {
+    // @ts-ignore
+    message.error('图片裁切失败，' + error.message)
+  }
   loading.value = false
 }
 
@@ -142,6 +154,24 @@ const closeModal = (e: MouseEvent) => {
  */
 defineExpose({
   openModal,
+})
+
+/**
+ * 协同编辑
+ */
+// 正在编辑的成员
+const editingUser = ref<API.MaskedUserVO>()
+// 当前用户（不一定是成员）是否可进入编辑
+const canEnterEdit = computed(() => {
+  return !editingUser.value
+})
+// 正在编辑的用户是本人，可退出编辑
+const canExitEdit = computed(() => {
+  return editingUser.value?.id === loginUser.id
+})
+// 可以点击编辑图片的操作按钮
+const canEdit = computed(() => {
+  return editingUser.value?.id === loginUser.id
 })
 </script>
 

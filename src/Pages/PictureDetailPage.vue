@@ -301,45 +301,21 @@ const fetchPictureDetail = async () => {
 
 // 下载原图
 const downloadOrigin = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
-      return
-    }
-  }
   downloadImage(picture.value.originUrl)
 }
 
 // 下载压缩图
 const downloadCompressed = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
-      return
-    }
-  }
   downloadImage(picture.value.url)
 }
 
 // 下载缩略图
 const downloadThumbnail = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限下载图片')
-      return
-    }
-  }
   downloadImage(picture.value.thumbnailUrl)
 }
 
 // 搜索相似图
 const toSearchPicturePage = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限进行识图操作')
-      return
-    }
-  }
   // 携带参数跳转识图页面
   window.open(`/search_picture?pictureId=${picture.value.id}`)
 }
@@ -350,12 +326,6 @@ const shareModalRef = ref()
 const shareLink = ref<string>()
 // 分享
 const doShare = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限分享图片')
-      return
-    }
-  }
   shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.value.id}`
   if (shareModalRef.value) {
     shareModalRef.value.openModal()
@@ -364,11 +334,9 @@ const doShare = () => {
 
 // 编辑图片
 const doEdit = () => {
-  if (picture.value.spaceId !== null) {
-    if (loginUser.id !== picture.value.userId) {
-      message.error('无权限编辑图片信息')
-      return
-    }
+  if (loginUser.id !== picture.value.userId && loginUser.userRole !== 'admin') {
+    message.error('无权编辑图片信息')
+    return
   }
   router.push({
     path: '/edit_picture',
@@ -381,9 +349,9 @@ const doEdit = () => {
 
 // 删除图片
 const doDelete = async () => {
-  if (picture.value.spaceId !== null) {
+  if (picture.value.spaceId !== null && loginUser.userRole !== 'admin') {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限删除图片')
+      message.error('无权删除图片')
       return
     }
   }
@@ -415,7 +383,11 @@ const doDelete = async () => {
  */
 const handleReview = async (pictureVO: API.PictureVO, reviewStatus: number) => {
   if (picture.value.spaceId !== null) {
-    message.error('审核操作无效')
+    message.error('无效审核操作')
+    return
+  }
+  if (loginUser.userRole !== 'admin') {
+    message.error('无权审核图片')
     return
   }
   const reviewMessage =
