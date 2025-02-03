@@ -13,18 +13,14 @@
     <div v-if="picture" class="crop-bar">
       <a-space size="large">
         <a-button :icon="h(ScissorOutlined)" @click="doCropPicture">裁剪图片</a-button>
-        <a-button
-
-          :icon="h(ExpandOutlined)"
-          @click="doExpandOutPicture"
-          >AI 扩图
-        </a-button>
+        <a-button :icon="h(ExpandOutlined)" @click="doExpandOutPicture">AI 扩图 </a-button>
       </a-space>
       <ImageCropper
         ref="imageCropperRef"
         :imageUrl="picture?.url"
         :picture="picture"
         :spaceId="picture?.spaceId"
+        :space="space"
         :onSuccess="onCropSuccess"
       />
       <ImageOutPainting
@@ -91,7 +87,7 @@
 
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
-import { onMounted, reactive, ref, h, computed, watch } from 'vue'
+import { onMounted, reactive, ref, h, computed, watch, watchEffect } from 'vue'
 import {
   editPictureUsingPost,
   getPictureVoByIdUsingGet,
@@ -108,6 +104,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ImageCropper from '@/components/ImageCropper.vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStores.ts'
 import ImageOutPainting from '@/components/ImageOutPainting.vue'
+import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -301,6 +298,24 @@ const doExpandOutPicture = () => {
 const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   picture.value = newPicture
 }
+
+/**
+ * 获取图片对应的空间
+ */
+const space = ref<API.SpaceVO>()
+
+const fetchSpace = async () => {
+  const res = await getSpaceVoByIdUsingGet({
+    id: picture.value?.spaceId,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    space.value = res.data.data
+  } else {
+  }
+}
+watchEffect(() => {
+  fetchSpace()
+})
 </script>
 
 <style scoped>

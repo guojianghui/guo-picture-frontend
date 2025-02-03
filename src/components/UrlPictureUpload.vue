@@ -60,7 +60,7 @@ const handleUpload = async () => {
     const res = await uploadPictureByUrlUsingPost(params)
     // @ts-ignore
     if (res.data.code === 0 && res.data.data) {
-      message.success('图片上传成功')
+      message.success('图片上传成功，可以填表编辑图片信息')
       // @ts-ignore
       props.onSuccess?.(res.data.data)
     } else {

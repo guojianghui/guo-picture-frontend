@@ -42,6 +42,7 @@
         :imageUrl="picture?.url"
         :picture="picture"
         :spaceId="picture?.spaceId"
+        :space="space"
         :onSuccess="onCropSuccess"
       />
       <ImageOutPainting
@@ -115,7 +116,7 @@
 <script lang="ts" setup>
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
-import { h, onMounted, reactive, ref, watch } from 'vue'
+import { h, onMounted, reactive, ref, watch, watchEffect } from 'vue'
 import {
   deletePictureUsingPost,
   editPictureUsingPost,
@@ -133,6 +134,7 @@ import {
 } from '@ant-design/icons-vue'
 import ImageCropper from '@/components/ImageCropper.vue'
 import ImageOutPainting from '@/components/ImageOutPainting.vue'
+import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 
 const picture = ref<API.PictureVO>()
 // 图片信息表单，类型是编辑图片请求体，默认是空对象
@@ -158,7 +160,7 @@ const onSuccess = (newPicture: API.PictureVO) => {
 const router = useRouter()
 
 /**
- * 提交表单上传图片
+ * 提交表单编辑上传的图片
  * @param values
  */
 const handleSubmit = async (values: any) => {
@@ -290,6 +292,24 @@ const doExpandOutPicture = () => {
 const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   picture.value = newPicture
 }
+
+/**
+ * 获取图片对应的空间
+ */
+const space = ref<API.SpaceVO>()
+
+const fetchSpace = async () => {
+  const res = await getSpaceVoByIdUsingGet({
+    id: picture.value?.spaceId,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    space.value = res.data.data
+  } else {
+  }
+}
+watchEffect(() => {
+  fetchSpace()
+})
 </script>
 
 <style scoped>

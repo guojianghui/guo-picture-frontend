@@ -1,7 +1,7 @@
 <template>
   <a-modal
     class="image-out-painting"
-    v-model:visible="visible"
+    v-model:open="visible"
     title="AI 扩图"
     :width="modalWidth"
     :footer="false"
@@ -91,13 +91,13 @@ const createPictureOutTask = async () => {
   }
   if (props.picture?.spaceId !== null) {
     if (loginUser?.id !== props.picture?.userId) {
-      message.error('无权限操作图片')
+      message.error('无权操作图片')
       expandLoading.value = false
       return
     }
   } else {
     if (loginUser?.id !== props.picture?.userId && loginUser.userRole !== 'admin') {
-      message.error('无权限操作图片')
+      message.error('无权操作图片')
       expandLoading.value = false
       return
     }

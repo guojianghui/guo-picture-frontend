@@ -300,6 +300,7 @@ export async function uploadPictureByFileUsingPost(
       ...params,
     },
     data: formData,
+    // @ts-ignore
     requestType: 'form',
     ...(options || {}),
   })

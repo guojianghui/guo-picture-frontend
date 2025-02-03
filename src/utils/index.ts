@@ -29,6 +29,15 @@ export const formatSizeNoDecimalFraction = (size?: number) => {
 }
 
 /**
+ * 弹窗变大
+ * @param size
+ */
+export const changeModalSize = (size?: number) => {
+  // @ts-ignore
+  return size? size + 250 : 500
+}
+
+/**
  * 下载图片
  * @param url 图片下载地址
  * @param fileName 要保存为的文件名

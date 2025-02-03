@@ -167,7 +167,7 @@ import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { toHexColor } from '@/utils/HexColor.ts'
 import ShareModal from '@/components/ShareModal.vue'
-import { SPACE_PERMISSION_ENUM } from '@/constants/space.ts'
+import { SPACE_PERMISSION_ENUM, SPACE_TYPE_ENUM } from '@/constants/space.ts'
 import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 
 interface Props {
@@ -195,11 +195,11 @@ function createPermissionChecker(permission: string) {
 const canEdit = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
 const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
 
-const space = ref<API.SpaceVO>()
-
 /**
  * 获取图片对应的空间
  */
+const space = ref<API.SpaceVO>()
+
 const fetchSpace = async () => {
   const res = await getSpaceVoByIdUsingGet({
     id: picture.value.spaceId,
@@ -212,7 +212,7 @@ const fetchSpace = async () => {
 }
 
 const isPrivateSpace = computed(() => {
-  return space.value?.spaceType === 0
+  return space.value?.spaceType === SPACE_TYPE_ENUM.PRIVATE
 })
 
 /**
@@ -321,7 +321,7 @@ const doEdit = () => {
 const doDelete = async () => {
   if (picture.value.spaceId !== null && isPrivateSpace.value) {
     if (loginUser.id !== picture.value.userId) {
-      message.error('无权限删除图片')
+      message.error('无权删除图片')
       return
     }
   }
